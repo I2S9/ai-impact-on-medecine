@@ -14,6 +14,8 @@ Input : data/raw/fda_ai_devices_2026-06-29.csv
         data/raw/fda_ai_origin_<date>.csv
         Country of the applicant of each device (openFDA), downloaded by
         scripts/fetch_origin_data.py (section "Where the devices come from").
+        data/raw/fda_ai_recalls_<date>.csv and fda_ai_maude_<date>.csv
+        Recalls and adverse-event reports of the AI devices, from scripts/fetch_q4_data.py (Q4).
         data/raw/population_<year>.csv
         World Bank population (and Taiwan), from scripts/fetch_population.py (world map rates).
         data/raw/country_lookup.csv
@@ -582,6 +584,132 @@ def world_map(df):
     }
 
 
+# ---------- Section Q4: recalls and adverse-event reports ----------
+# Raw files from scripts/fetch_q4_data.py. Recalls are linked to the devices by
+# submission number (exact). MAUDE reports are linked by brand name and
+# manufacturer (approximate), so they are only summarized, not charted.
+
+FUNCTION_NAMES = {
+    "RECOMMENDATION_OR_PLANNING": "Recommendation or planning",
+    "CONTROL_OR_AUTOMATION": "Control or automation",
+    "RECONSTRUCTION_OR_ENHANCEMENT": "Image reconstruction or enhancement",
+    "CLASSIFICATION_OR_DIAGNOSIS": "Classification or diagnosis",
+    "SEGMENTATION_OR_LOCALIZATION": "Segmentation or localization",
+    "MEASUREMENT_OR_QUANTIFICATION": "Measurement or quantification",
+    "RISK_SCORE_OR_PREDICTION": "Risk score or prediction",
+    "DETECTION_OR_ALERT": "Detection or alert",
+    "DOCUMENTATION_OR_SUMMARY": "Documentation or summary",
+}
+CAUSES = ["Software", "Device or component design", "Manufacturing and process", "Other", "Not yet determined"]
+
+
+def cause_group(root_cause):
+    c = root_cause.lower()
+    if "software" in c:
+        return "Software"
+    if "under investigation" in c or "unknown" in c or not c:
+        return "Not yet determined"
+    if "device design" in c or "component" in c:
+        return "Device or component design"
+    if any(w in c for w in ("process", "material", "maintenance", "vendor")):
+        return "Manufacturing and process"
+    return "Other"
+
+
+def incidents(df):
+    recall_file = latest("fda_ai_recalls_*.csv")
+    maude_file = latest("fda_ai_maude_*.csv")
+    labels_file = ROOT / "data" / "raw" / "fda_ai_output_labels_v1.3.0.csv"
+    if not recall_file or not maude_file:
+        print("Q4 raw data missing: run scripts/fetch_q4_data.py first")
+        return None
+
+    r = pd.read_csv(recall_file, keep_default_na=False)
+    r = r.merge(df[["submission_number", "date_of_final_decision", "group", "device_name", "company"]],
+                on="submission_number")
+    r["date"] = pd.to_datetime(r["date_initiated"])
+    # A recall dated before the device's own authorization concerns an earlier
+    # version of the product (same PMA, older supplement): left out.
+    before = r[r["date"] < r["date_of_final_decision"]]
+    r = r[r["date"] >= r["date_of_final_decision"]].copy()
+    r["cause"] = r["root_cause"].map(cause_group)
+
+    events = r.sort_values("date").drop_duplicates("event_number")
+    devices_total = len(df)
+    recalled = r["submission_number"].unique()
+    software_devices = r.loc[r["cause"] == "Software", "submission_number"].unique()
+
+    # Recall events per year by cause, with the devices on the market that year
+    on_market = df["year"].value_counts().sort_index().cumsum()
+    by_year = []
+    for y in range(2016, int(events["date"].dt.year.max()) + 1):
+        row = {"year": y, "market": int(on_market[on_market.index <= y].iloc[-1])}
+        sub = events[events["date"].dt.year == y]
+        for c in CAUSES:
+            row[c] = int((sub["cause"] == c).sum())
+        row["total"] = int(len(sub))
+        by_year.append(row)
+
+    # Share of devices recalled, by what the AI produces (a device can have several outputs)
+    labels = pd.read_csv(labels_file)
+    labels = labels[labels["label"].isin(FUNCTION_NAMES)]
+    by_function = []
+    for label, sub in labels.groupby("label"):
+        ids = set(sub["submission_number"])
+        n_any = len(ids & set(recalled))
+        n_soft = len(ids & set(software_devices))
+        by_function.append({
+            "function": FUNCTION_NAMES[label], "devices": len(ids),
+            "recalled": n_any, "software": n_soft,
+            "share": round(n_any / len(ids) * 100, 1), "softwareShare": round(n_soft / len(ids) * 100, 1),
+        })
+    by_function.sort(key=lambda x: -x["share"])
+
+    # Time from authorization to the first recall, one point per recalled device
+    first = r.sort_values("date").drop_duplicates("submission_number")
+    first = first.assign(months=(first["date"] - first["date_of_final_decision"]).dt.days / 30.44)
+    timing = [{
+        "months": round(m, 1), "cause": c, "group": g, "name": n, "company": company_name(co),
+        "authorized": a.strftime("%Y-%m-%d"), "recalled": d.strftime("%Y-%m-%d"),
+    } for m, c, g, n, co, a, d in zip(first["months"], first["cause"], first["group"], first["device_name"],
+                                      first["company"], first["date_of_final_decision"], first["date"])]
+    months = first["months"]
+
+    # MAUDE: one row per distinct product, the same brand can cover several submissions
+    m = pd.read_csv(maude_file, keep_default_na=False)
+    products = m[m["reports"] > 0].drop_duplicates(["brands", "manufacturer"]).sort_values("reports", ascending=False)
+    top5 = products.head(5)
+
+    return {
+        "recallSnapshot": recall_file.stem.rsplit("_", 1)[-1],
+        "devicesTotal": devices_total,
+        "devicesRecalled": int(len(recalled)),
+        "recalledShare": round(len(recalled) / devices_total * 100, 1),
+        "events": int(len(events)),
+        "softwareEvents": int((events["cause"] == "Software").sum()),
+        "softwareShare": round((events["cause"] == "Software").mean() * 100),
+        "beforeAuthorization": int(before["event_number"].nunique()),
+        "medianMonths": round(float(months.median()), 1),
+        "withinYear": round(float((months <= 12).mean() * 100)),
+        "withinTwoYears": round(float((months <= 24).mean() * 100)),
+        "causes": CAUSES,
+        "byYear": by_year,
+        "byFunction": by_function,
+        "annotatedDevices": int(labels["submission_number"].nunique()),
+        "timing": timing,
+        "maude": {
+            "devices": int((m["reports"] > 0).sum()),
+            "products": int(len(products)),
+            "reports": int(products["reports"].sum()),
+            "injuries": int(products["injury"].sum()),
+            "deaths": int(products["death"].sum()),
+            "top5Share": round(top5["reports"].sum() / products["reports"].sum() * 100),
+            "top5": [[b.split(";")[0].strip(), mk, int(n)] for b, mk, n in
+                     zip(top5["brands"], top5["manufacturer"], top5["reports"])],
+        },
+    }
+
+
 def summary(df):
     total = len(df)
     return {
@@ -613,6 +741,7 @@ def main():
         "research": research(df),
         "origin": origin(df),
         "worldMap": world_map(df),
+        "incidents": incidents(df),
     }
     js = "// Generated by scripts/prepare_data.py - do not edit by hand.\n"
     js += "window.CHART_DATA = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n"
