@@ -35,13 +35,6 @@ The website compares the 1,524 AI-enabled medical devices on the FDA list across
 | **36%** | Of the AI trials started between 2019 and 2022, more than one in three now has an unknown status. |
 | **1,454 vs 79** | China takes part in the most AI clinical trials, but its companies hold only 79 FDA authorizations, against 713 for American ones. |
 
-## Team
-
-<p align="justify">
-<strong>Group Polygon:</strong> Inès Gbadamassi (<a href="https://github.com/I2S9">@I2S9</a>), Maryse Goeh Akue (<a href="https://github.com/marysega">@marysega</a>), James Fotsing Tahku (<a href="https://github.com/JAMES-FOTSING">@JAMES-FOTSING</a>) and Illia (<a href="https://github.com/sa1am9">@sa1am9</a>).<br>
-<strong>Course:</strong> Data Visualization, Università degli Studi di Genova, 2026/27, taught by Annalisa Barla.
-</p>
-
 ## Research questions
 
 <p align="justify">
@@ -150,7 +143,6 @@ Rates per million inhabitants use the 2025 population of the <a href="https://da
 | [three.js](https://threejs.org) | 3D sphere on the homepage |
 | [topojson-client](https://github.com/topojson/topojson-client) | Decodes the world map borders (copy in `js/vendor/`) |
 | Python and pandas | Data preparation |
-| Montserrat (Google Fonts) | Typography |
 
 ## Repository structure
 
@@ -159,7 +151,7 @@ ai-impact-on-medicine/
 ├── LICENSE                     MIT License
 ├── requirements.txt            Python dependencies of the data scripts
 ├── index.html                  Single page of the website
-├── css/style.css               Styles (Montserrat, sky-blue palette, responsive layout)
+├── css/style.css               Styles and responsive layout
 ├── js/main.js                  Mobile menu, scroll animations and animated key figures
 ├── js/charts.js                D3 charts of the first two chart sections (animations, tooltips, data tables)
 ├── js/research.js              D3 charts of the "From papers to patients" section
