@@ -1716,3 +1716,58 @@ html.map-modal-open body {
 #fig-world-map .map-toggles {
   margin-top: 1.5rem;
 }
+
+/* Diverging legend of the gap layer */
+.map-legend-bar.is-diverging .map-legend-step {
+  width: 3.4rem;
+}
+
+.map-legend-bar.is-diverging .map-legend-step:first-child .map-legend-color {
+  border-radius: 4px 0 0 4px;
+}
+
+.map-legend-bar.is-diverging .map-legend-step:nth-child(2) .map-legend-color {
+  border-radius: 0;
+}
+
+.map-legend-bar.is-diverging .map-legend-step:nth-child(7) .map-legend-color {
+  border-radius: 0 4px 4px 0;
+  margin-right: 0;
+}
+
+.map-legend-bar.is-diverging .map-legend-step.is-mid {
+  width: 4.6rem;
+}
+
+.map-legend-bar.is-diverging .map-legend-step.is-na {
+  width: 7rem;
+  margin-left: 0.8rem;
+}
+
+.map-legend-arms {
+  display: flex;
+  justify-content: space-between;
+  width: calc(6 * 3.4rem + 4.6rem);
+  color: var(--navy);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.map-toggles .chart-filters[hidden] {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .map-legend-bar.is-diverging .map-legend-step {
+    width: 2.5rem;
+  }
+
+  .map-legend-bar.is-diverging .map-legend-step.is-mid {
+    width: 3.6rem;
+  }
+
+  .map-legend-arms {
+    width: calc(6 * 2.5rem + 3.6rem);
+    font-size: 0.68rem;
+  }
+}

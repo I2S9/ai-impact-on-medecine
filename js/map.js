@@ -23,6 +23,12 @@
   var RAMP = ["#86b9f2", "#5499e8", "#2a78d6", "#1958ad", "#0d3b7a"];
   var NONE = "#e6ebef";   // no device / no trial: neutral grey, no hue
 
+  // Diverging scale for the gap layer: blue arm = more present in authorizations,
+  // red arm = more present in trials, neutral grey midpoint = balanced. Each arm
+  // validated as an ordinal ramp (monotone lightness, light end >= 2:1).
+  var DIVERGING = ["#123f80", "#2f7ad3", "#83b4ec", "#d9d9d9", "#ec987f", "#d65a42", "#8e2121"];
+  var GAP_MIN = 20;       // devices + trials needed to compare the two shares
+
   // Four layers: a measure (devices or trials) x a scale (total or per million people)
   function rate(v) {
     if (v >= 10) return fmt(Math.round(v));
@@ -51,6 +57,13 @@
       thresholds: [0.5, 2, 5, 10],
       format: rate,
       perM: true
+    },
+    // log2(share of world AI trials / share of FDA authorizations)
+    gap: {
+      title: "Share of world AI trials compared with share of FDA authorizations",
+      thresholds: [-3, -2, -1, 1, 2, 3],
+      ramp: DIVERGING,
+      gap: true
     }
   };
   var MEASURES = {
@@ -66,7 +79,7 @@
   var measure = "devices";
   var perCapita = false;
   var layer = "devices";
-  function layerKey() { return measure + (perCapita ? "PerM" : ""); }
+  function layerKey() { return measure === "gap" ? "gap" : measure + (perCapita ? "PerM" : ""); }
 
   // Countries too small to hold their label at full view get it beside them,
   // with a leader line (offset in px from the country).
@@ -74,7 +87,26 @@
 
   // ---------- Geometry, computed once ----------
   var byId = {};
-  DATA.rows.forEach(function (r) { byId[r.id] = r; });
+  DATA.rows.forEach(function (r) {
+    byId[r.id] = r;
+    // Gap: how much more present the country is in trials than in authorizations.
+    // 0.5 is added to both counts so that a country with no device still gets a
+    // finite ratio. Below GAP_MIN devices + trials the comparison is too fragile.
+    if (r.devices + r.trials >= GAP_MIN) {
+      r.trialShare = r.trials / DATA.trialsTotal;
+      r.deviceShare = r.devices / DATA.devicesTotal;
+      r.gap = Math.log2(((r.trials + 0.5) / DATA.trialsTotal) / ((r.devices + 0.5) / DATA.devicesTotal));
+    }
+  });
+
+  function gapText(r, short) {
+    if (r.devices === 0) return short ? "trials only" : "In AI trials, but no FDA authorization";
+    var x = Math.pow(2, Math.abs(r.gap));
+    var times = (x >= 10 ? Math.round(x) : x.toFixed(1)) + "×";
+    if (Math.abs(r.gap) < 1) return short ? "balanced" : "Balanced (" + times + " " + (r.gap > 0 ? "more in trials" : "more in authorizations") + ")";
+    if (r.gap > 0) return short ? times + " trials" : times + " more present in trials than in authorizations";
+    return short ? times + " auth." : times + " more present in authorizations than in trials";
+  }
 
   var land = topojson.feature(TOPO, TOPO.objects.countries).features
     .filter(function (f) { return f.id !== "010"; }); // Antarctica: no data, a third of the map
@@ -107,22 +139,33 @@
   }
 
   function scaleFor(key) {
-    return d3.scaleThreshold().domain(LAYERS[key].thresholds).range(RAMP);
+    return d3.scaleThreshold().domain(LAYERS[key].thresholds).range(LAYERS[key].ramp || RAMP);
   }
   // A country with devices or trials but under 1 million inhabitants (or without
   // population data) has no rate: hatched. Zero stays zero whatever the population.
   function hasValue(r, key) {
+    if (LAYERS[key].gap) return !!r && r.gap !== undefined;
     if (!LAYERS[key].perM || !r) return true;
     return r[key] !== undefined || r[key.replace("PerM", "")] === 0;
   }
   function fill(r, key, naFill) {
     if (!hasValue(r, key)) return naFill;
+    if (LAYERS[key].gap) return scaleFor(key)(r.gap);
     var n = r && r[key] !== undefined ? r[key] : 0;
     return n > 0 ? scaleFor(key)(n) : NONE;
   }
   // White text on the three darkest steps, navy text on the two lightest
   function isDark(color) {
-    return color === RAMP[2] || color === RAMP[3] || color === RAMP[4];
+    return color === RAMP[2] || color === RAMP[3] || color === RAMP[4] ||
+      color === DIVERGING[0] || color === DIVERGING[1] || color === DIVERGING[5] || color === DIVERGING[6];
+  }
+  // Labels: which countries, in which order, with which value
+  function labelValue(r) {
+    if (layer === "gap") return r.gap === undefined ? null : gapText(r, true);
+    return r[layer] > 0 ? LAYERS[layer].format(r[layer]) : null;
+  }
+  function labelRank(r) {
+    return layer === "gap" ? r.devices + r.trials : r[layer];
   }
 
   function bins(key) {
@@ -146,6 +189,17 @@
 
   function tooltipHtml(name, r) {
     var lines = [];
+    if (layer === "gap") {
+      if (r && r.gap !== undefined) {
+        lines.push("<b>" + gapText(r, false) + "</b>");
+        lines.push("Share of world AI trials: " + KIT.pct(r.trialShare * 100) + " (" + fmt(r.trials) + ")");
+        lines.push("Share of FDA authorizations: " + KIT.pct(r.deviceShare * 100) + " (" + fmt(r.devices) + ")");
+      } else {
+        lines.push("<b>Too few devices and trials to compare</b>");
+        lines.push(fmt(r ? r.trials : 0) + " AI clinical trials, " + fmt(r ? r.devices : 0) + " authorized AI devices");
+      }
+      return KIT.tip(KIT.escapeHtml(name), lines);
+    }
     [measure, measure === "devices" ? "trials" : "devices"].forEach(function (m, i) {
       var n = r ? r[m] : 0;
       var M = MEASURES[m];
@@ -172,6 +226,7 @@
   // ---------- Legend: a stepped colour bar, as in print maps ----------
   function renderLegend(el) {
     if (!el) return;
+    if (layer === "gap") { renderGapLegend(el); return; }
     var items = bins(layer);
     el.innerHTML =
       "<span class=\"map-legend-title\">" + KIT.escapeHtml(LAYERS[layer].title) + "</span>" +
@@ -184,6 +239,23 @@
         ? "<span class=\"map-legend-step is-na\"><span class=\"map-legend-color\"></span>" +
           "<span class=\"map-legend-label\">Under 1M people</span></span>"
         : "") + "</span>";
+    el.querySelectorAll("[data-color]").forEach(function (s) { s.style.background = s.dataset.color; });
+  }
+
+  // Diverging legend: two arms around a neutral middle
+  function renderGapLegend(el) {
+    var labels = ["8×+", "4–8×", "2–4×", "Within 2×", "2–4×", "4–8×", "8×+"];
+    el.innerHTML =
+      "<span class=\"map-legend-title\">" + KIT.escapeHtml(LAYERS.gap.title) + "</span>" +
+      "<span class=\"map-legend-bar is-diverging\">" + DIVERGING.map(function (c, i) {
+        return "<span class=\"map-legend-step" + (i === 3 ? " is-mid" : "") + "\">" +
+          "<span class=\"map-legend-color\" data-color=\"" + c + "\"></span>" +
+          "<span class=\"map-legend-label\">" + labels[i] + "</span></span>";
+      }).join("") +
+      "<span class=\"map-legend-step is-na\"><span class=\"map-legend-color\"></span>" +
+      "<span class=\"map-legend-label\">Too few to compare</span></span></span>" +
+      "<span class=\"map-legend-arms\"><span>← More present in authorizations</span>" +
+      "<span>More present in trials →</span></span>";
     el.querySelectorAll("[data-color]").forEach(function (s) { s.style.background = s.dataset.color; });
   }
 
@@ -266,8 +338,8 @@
       var k = transform.k;
       var placed = [];
       var picks = [];
-      var rows = DATA.rows.filter(function (r) { return r[layer] > 0 && anchors[r.id]; })
-        .sort(function (a, b) { return b[layer] - a[layer]; });
+      var rows = DATA.rows.filter(function (r) { return labelValue(r) !== null && anchors[r.id]; })
+        .sort(function (a, b) { return labelRank(b) - labelRank(a); });
       var max = explore ? 60 : (width < 560 ? 2 : 5);
       rows.forEach(function (r) {
         if (picks.length >= max) return;
@@ -281,7 +353,7 @@
         var p = transform.apply(a.xy);
         var tx = p[0] + (useOffset ? off[0] : 0);
         var ty = p[1] + (useOffset ? off[1] : 0);
-        var value = LAYERS[layer].format(r[layer]);
+        var value = labelValue(r);
         var w = Math.max(textWidth(r.name, labelSize, 600), textWidth(value, labelSize, 700)) + 6;
         var h = labelSize * 2.3;
         var anchor = useOffset ? "start" : "middle";
@@ -296,7 +368,10 @@
         picks.push({
           r: r, x: tx, y: ty, anchor: anchor, value: value,
           leader: useOffset ? [p[0], p[1], tx - 4, ty - 6] : null,
-          light: !useOffset && isDark(fill(r, layer, naFill)),
+          // White text only when the label fits inside its country; otherwise it
+          // spills over the neighbours, so navy text with a white halo
+          light: !useOffset && isDark(fill(r, layer, naFill)) &&
+            w < (a.bounds[1][0] - a.bounds[0][0]) * k * 0.7,
           offset: useOffset
         });
       });
@@ -311,7 +386,7 @@
         return e;
       });
       g.classed("is-light", function (d) { return d.light; })
-        .classed("is-offset", function (d) { return d.offset; });
+        .classed("is-offset", function (d) { return d.offset || !d.light; });
       g.select("line").attr("display", function (d) { return d.leader ? null : "none"; })
         .attr("x1", function (d) { return d.leader ? d.leader[0] : 0; })
         .attr("y1", function (d) { return d.leader ? d.leader[1] : 0; })
@@ -458,6 +533,7 @@
             "<div class=\"chart-filters\" role=\"group\" aria-label=\"Choose what the map shows\">" +
               "<button type=\"button\" class=\"filter\" data-measure=\"devices\">Authorized devices</button>" +
               "<button type=\"button\" class=\"filter\" data-measure=\"trials\">AI clinical trials</button>" +
+              "<button type=\"button\" class=\"filter\" data-measure=\"gap\">Trials vs authorizations</button>" +
             "</div>" +
             "<div class=\"chart-filters\" role=\"group\" aria-label=\"Count or rate\">" +
               "<button type=\"button\" class=\"filter\" data-scale=\"total\">Total</button>" +
@@ -545,6 +621,8 @@
       var on = (b.dataset.scale === "perM") === perCapita;
       b.classList.toggle("is-active", on);
       b.setAttribute("aria-pressed", on ? "true" : "false");
+      // A ratio of two shares does not depend on the population: no scale toggle
+      b.parentNode.hidden = measure === "gap";
     });
     renderLegend(document.getElementById("legend-map"));
     renderLegend(document.getElementById("legend-map-modal"));
@@ -575,9 +653,10 @@
   function cellRate(v) { return v === undefined ? "–" : rate(v); }
   KIT.addTable("fig-world-map",
     ["Country", "FDA-authorized AI devices (applicant)", "Devices per million people",
-      "AI clinical trials (sites)", "Trials per million people"],
+      "AI clinical trials (sites)", "Trials per million people", "Trials vs authorizations"],
     DATA.rows.map(function (r) {
-      return [r.name, fmt(r.devices), cellRate(r.devicesPerM), fmt(r.trials), cellRate(r.trialsPerM)];
+      return [r.name, fmt(r.devices), cellRate(r.devicesPerM), fmt(r.trials), cellRate(r.trialsPerM),
+        r.gap === undefined ? "–" : gapText(r, true)];
     }));
   KIT.register("chart-world-map", drawPreview);
 })();

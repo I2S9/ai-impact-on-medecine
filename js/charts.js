@@ -189,7 +189,7 @@
       var jitter = ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1;
       var radius = r0 + (year - 2016) * band + band * (0.15 + 0.7 * jitter);
       return {
-        date: d[0], group: d[1], name: d[2], company: d[3], specialty: d[4], year: year,
+        date: d[0], group: d[1], name: d[2].replace(/\s*;\s*/g, ", "), company: d[3], specialty: d[4], year: year,
         x: Math.sin(angle) * radius, y: -Math.cos(angle) * radius
       };
     });
