@@ -81,7 +81,7 @@ Every chart is drawn with D3.js, animates when it scrolls into view, shows a too
 
 | Chart | Type | What it shows | Question |
 | --- | --- | --- | :---: |
-| Every dot is one authorized device | Radial dot chart (extra) | One dot per device, by year and day of decision, with filters by specialty | Q1, Q2 |
+| Every dot is one authorized device | Radial dot chart (extra), after The Rhythm of Food by Moritz Stefaner | One dot per device, by year and day of decision, coloured by year, with filters by specialty | Q1, Q2 |
 | Authorizations have almost tripled since 2020 | Bar chart | Number of authorizations per year, from 2012 to 2026 | Q1 |
 | Radiology grows faster than everything else combined | Grouped bar chart | Top five specialties in 2023, 2024 and 2025 | Q1, Q2 |
 | A decade of AI, specialty by specialty | Heatmap | Authorizations by specialty and year, 2016 to 2026 | Q1, Q2 |

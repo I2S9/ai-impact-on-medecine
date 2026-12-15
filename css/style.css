@@ -1968,3 +1968,49 @@ html.map-modal-open body {
 .map-modal-controls .map-time {
   flex: 1 1 22rem;
 }
+
+/* Year legend of the radial clock */
+.clock-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 1.25rem;
+  color: var(--navy);
+  font-size: 0.78rem;
+}
+
+.clock-legend-title {
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+
+.clock-legend-bar {
+  display: flex;
+  max-width: 22rem;
+}
+
+.clock-legend-step {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.clock-legend-color {
+  display: block;
+  height: 0.7rem;
+}
+
+.clock-legend-step:first-child .clock-legend-color {
+  border-radius: 4px 0 0 4px;
+}
+
+.clock-legend-step:last-child .clock-legend-color {
+  border-radius: 0 4px 4px 0;
+}
+
+.clock-legend-label {
+  color: var(--muted);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}

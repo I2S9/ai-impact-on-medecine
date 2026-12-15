@@ -171,6 +171,24 @@
   var clockFilter = "All";
   var clockApi = null;
 
+  // Colour by year, as in "The Rhythm of Food" (Moritz Stefaner, Truth & Beauty):
+  // a perceptually ordered viridis ramp, light green for 2016 to dark purple for 2026,
+  // so that the position of a dot in time can be read from its colour as well as its ring.
+  var CLOCK_YEARS = d3.range(2016, 2027);
+  function yearColor(y) {
+    return d3.interpolateViridis(0.86 * (1 - (y - 2016) / (CLOCK_YEARS.length - 1)));
+  }
+  (function yearLegend() {
+    var el = document.getElementById("legend-clock");
+    if (!el) return;
+    el.innerHTML = "<span class=\"clock-legend-title\">Year of the decision</span><span class=\"clock-legend-bar\">" +
+      CLOCK_YEARS.map(function (y) {
+        return "<span class=\"clock-legend-step\"><span class=\"clock-legend-color\" data-color=\"" + yearColor(y) +
+          "\"></span><span class=\"clock-legend-label\">" + (y % 2 === 0 ? y : "") + "</span></span>";
+      }).join("") + "</span>";
+    el.querySelectorAll("[data-color]").forEach(function (sw) { sw.style.background = sw.dataset.color; });
+  })();
+
   function drawClock(el, width, animate) {
     var size = Math.min(width, 620);
     var R = size / 2 - 34;
@@ -221,9 +239,9 @@
     var dots = svg.append("g").selectAll("circle").data(devices).join("circle")
       .attr("class", "mark")
       .attr("r", dotR)
-      .attr("fill", function (d) { return GROUP_COLORS[d.group]; })
+      .attr("fill", function (d) { return yearColor(d.year); })
       .attr("stroke", "#ffffff")
-      .attr("stroke-width", 0.6);
+      .attr("stroke-width", 0.5);
 
     if (animate) {
       dots.attr("cx", 0).attr("cy", 0).attr("opacity", 0)
