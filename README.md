@@ -92,7 +92,7 @@ Every chart is drawn with D3.js, animates when it scrolls into view, shows a too
 | More trials, less uncertainty | Dot and confidence-interval chart | Median size of randomized trials per year, with bootstrap 95% intervals | Q3 |
 | More than half of the AI devices authorized by the FDA come from abroad | Horizontal bar chart | Devices per country of the applicant, with the main companies on hover | Q1, Q2 |
 | Until 2015 almost every AI device was American; in 2025, 58% came from abroad | 100% stacked bar chart | Region of the applicant (United States, Europe, Israel, Asia, other) by decision year | Q1, Q2 |
-| China runs the most AI trials, but the United States obtains the most authorizations | Choropleth world map (Equal Earth projection) | Authorized devices by country of the applicant, or AI trials by country of their sites, in total or per million inhabitants (toggles), full-screen explorer with zoom | Q1, Q3 |
+| China runs the most AI trials, but the United States obtains the most authorizations | Choropleth world map (Equal Earth projection) | Authorized devices by country of the applicant, or AI trials by country of their sites, in total or per million inhabitants, or the gap between a country's share of trials and its share of authorizations (toggles), time slider with play button from 2010, full-screen explorer with zoom | Q1, Q3 |
 
 ## Data
 

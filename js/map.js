@@ -68,11 +68,9 @@
   };
   var MEASURES = {
     devices: {
-      total: DATA.devicesTotal,
       unit: function (n) { return n === 1 ? "authorized AI device" : "authorized AI devices"; }
     },
     trials: {
-      total: DATA.trialsTotal,
       unit: function (n) { return n === 1 ? "AI clinical trial" : "AI clinical trials"; }
     }
   };
@@ -86,18 +84,49 @@
   var LABEL_OFFSET = { "376": [34, 26] };   // Israel
 
   // ---------- Geometry, computed once ----------
+  // ---------- Time slider: values up to a given year ----------
+  // year = ALL shows every device and trial (including trials without a start
+  // date); otherwise devices decided and trials started up to that year.
+  var ALL = null;
+  var YEAR_MIN = 2010;
+  var YEAR_MAX = 2026;
+  var year = ALL;
+  var totals = { devices: DATA.devicesTotal, trials: DATA.trialsTotal };
+
   var byId = {};
   DATA.rows.forEach(function (r) {
     byId[r.id] = r;
-    // Gap: how much more present the country is in trials than in authorizations.
-    // 0.5 is added to both counts so that a country with no device still gets a
-    // finite ratio. Below GAP_MIN devices + trials the comparison is too fragile.
-    if (r.devices + r.trials >= GAP_MIN) {
-      r.trialShare = r.trials / DATA.trialsTotal;
-      r.deviceShare = r.devices / DATA.devicesTotal;
-      r.gap = Math.log2(((r.trials + 0.5) / DATA.trialsTotal) / ((r.devices + 0.5) / DATA.devicesTotal));
-    }
+    r.allTime = { devices: r.devices, trials: r.trials };
   });
+
+  function upTo(pairs, y) {
+    var n = 0;
+    pairs.forEach(function (p) { if (p[0] <= y) n += p[1]; });
+    return n;
+  }
+
+  function applyYear() {
+    totals.devices = year === ALL ? DATA.devicesTotal : upTo(DATA.devicesByYear, year);
+    totals.trials = year === ALL ? DATA.trialsTotal : upTo(DATA.trialsByYear, year);
+    DATA.rows.forEach(function (r) {
+      r.devices = year === ALL ? r.allTime.devices : upTo(r.devicesByYear, year);
+      r.trials = year === ALL ? r.allTime.trials : upTo(r.trialsByYear, year);
+      if (r.population >= DATA.minPopulation) {
+        r.devicesPerM = r.devices / r.population * 1e6;
+        r.trialsPerM = r.trials / r.population * 1e6;
+      }
+      // Gap: how much more present the country is in trials than in authorizations.
+      // 0.5 is added to both counts so that a country with no device still gets a
+      // finite ratio. Below GAP_MIN devices + trials the comparison is too fragile.
+      r.gap = undefined;
+      if (r.devices + r.trials >= GAP_MIN && totals.devices && totals.trials) {
+        r.trialShare = r.trials / totals.trials;
+        r.deviceShare = r.devices / totals.devices;
+        r.gap = Math.log2(((r.trials + 0.5) / totals.trials) / ((r.devices + 0.5) / totals.devices));
+      }
+    });
+  }
+  applyYear();
 
   function gapText(r, short) {
     if (r.devices === 0) return short ? "trials only" : "In AI trials, but no FDA authorization";
@@ -188,6 +217,7 @@
   }
 
   function tooltipHtml(name, r) {
+    if (year !== ALL) name += " · up to " + year;
     var lines = [];
     if (layer === "gap") {
       if (r && r.gap !== undefined) {
@@ -205,7 +235,7 @@
       var M = MEASURES[m];
       var text = fmt(n) + " " + M.unit(n);
       if (r && r[m + "PerM"] !== undefined) text += " · " + rate(r[m + "PerM"]) + " per million people";
-      else if (n) text += " · " + KIT.pct(n / M.total * 100) + " of the total";
+      else if (n) text += " · " + KIT.pct(n / totals[m] * 100) + " of the total";
       lines.push(i === 0 ? "<b>" + text + "</b>" : text);
     });
     if (r && r.population) {
@@ -215,7 +245,7 @@
     } else if (perCapita && r && r[measure] > 0) {
       lines.push("No population data: no rate");
     }
-    if (r && r.companies && r.companies.length) {
+    if (r && r.companies && r.companies.length && year === ALL) {
       lines.push("Main applicants: " + r.companies.map(function (c) {
         return KIT.escapeHtml(c[0]) + " (" + c[1] + ")";
       }).join(", "));
@@ -370,8 +400,8 @@
           leader: useOffset ? [p[0], p[1], tx - 4, ty - 6] : null,
           // White text only when the label fits inside its country; otherwise it
           // spills over the neighbours, so navy text with a white halo
-          light: !useOffset && isDark(fill(r, layer, naFill)) &&
-            w < (a.bounds[1][0] - a.bounds[0][0]) * k * 0.7,
+          dark: !useOffset && isDark(fill(r, layer, naFill)),
+          fits: w < (a.bounds[1][0] - a.bounds[0][0]) * k * 0.7,
           offset: useOffset
         });
       });
@@ -385,8 +415,10 @@
         if (fade) e.attr("opacity", 0).transition().delay(fade).duration(400).attr("opacity", 1);
         return e;
       });
-      g.classed("is-light", function (d) { return d.light; })
-        .classed("is-offset", function (d) { return d.offset || !d.light; });
+      // White text on a dark fill when it fits inside the country. A label that
+      // spills over its neighbours, or sits beside its country, gets a white halo.
+      g.classed("is-light", function (d) { return d.dark && d.fits; })
+        .classed("is-offset", function (d) { return d.offset || (d.dark && !d.fits); });
       g.select("line").attr("display", function (d) { return d.leader ? null : "none"; })
         .attr("x1", function (d) { return d.leader ? d.leader[0] : 0; })
         .attr("y1", function (d) { return d.leader ? d.leader[1] : 0; })
@@ -413,6 +445,10 @@
           .duration(600).attr("fill", function (r) { return fill(r, key, naFill); });
         labelG.selectAll("*").remove();
         placeLabels(1300);
+      } else if (how === "year") {
+        countries.transition().duration(reduceMotion ? 0 : 260).attr("fill", function (f) { return fill(byId[f.id], key, naFill); });
+        dotMarks.transition().duration(reduceMotion ? 0 : 260).attr("fill", function (r) { return fill(r, key, naFill); });
+        placeLabels(0);
       } else if (how === "fade") {
         countries.transition().duration(600).ease(EASE).attr("fill", function (f) { return fill(byId[f.id], key, naFill); });
         dotMarks.transition().duration(600).attr("fill", function (r) { return fill(r, key, naFill); });
@@ -523,7 +559,6 @@
     modal.innerHTML =
       "<div class=\"map-modal-head\">" +
         "<div class=\"map-modal-heading\">" +
-          "<p class=\"map-modal-kicker\">Where medical AI is tested, and where it is authorized</p>" +
           "<h3 id=\"map-modal-title\">" + KIT.escapeHtml(document.querySelector("#fig-world-map h3").textContent) + "</h3>" +
         "</div>" +
         "<button type=\"button\" class=\"map-close\" aria-label=\"Close the map\">" +
@@ -540,6 +575,7 @@
               "<button type=\"button\" class=\"filter\" data-scale=\"perM\">Per million people</button>" +
             "</div>" +
           "</div>" +
+          timeControlHtml() +
           "<div class=\"map-legend\" id=\"legend-map-modal\"></div>" +
         "</div>" +
       "</div>" +
@@ -559,6 +595,7 @@
 
     modal.querySelector(".map-close").addEventListener("click", closeExplorer);
     bindToggles(modal);
+    bindTime(modal);
     modal.querySelectorAll("[data-zoom]").forEach(function (b) {
       b.addEventListener("click", function () {
         if (!explorer) return;
@@ -595,6 +632,7 @@
     lastFocus = document.activeElement;
     KIT.hideTooltip();
     syncControls();
+    syncTime();
     document.documentElement.classList.add("map-modal-open");
     modal.classList.add("is-open");
     drawExplorer();
@@ -608,6 +646,76 @@
     explorer = null;
     modal.querySelector(".map-stage").innerHTML = "";
     if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  // ---------- Time slider and play button, shared by the page and the full-screen map ----------
+  var PLAY_ICON = "<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M5 3.2v9.6L12.6 8z\"/></svg>";
+  var PAUSE_ICON = "<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M4.5 3h2.6v10H4.5zM8.9 3h2.6v10H8.9z\"/></svg>";
+  var timer = null;
+
+  function timeControlHtml() {
+    return "<div class=\"map-time\">" +
+      "<button type=\"button\" class=\"map-play\" aria-label=\"Play the years from " + YEAR_MIN + "\">" + PLAY_ICON + "</button>" +
+      "<div class=\"map-time-track\">" +
+        "<input type=\"range\" class=\"map-range\" min=\"" + YEAR_MIN + "\" max=\"" + (YEAR_MAX + 1) + "\" step=\"1\" value=\"" + (YEAR_MAX + 1) + "\" aria-label=\"Show devices and trials up to this year\">" +
+        "<span class=\"map-time-ticks\" aria-hidden=\"true\"><span>" + YEAR_MIN + "</span><span>All</span></span>" +
+      "</div>" +
+      "<output class=\"map-year\" aria-live=\"polite\"></output>" +
+    "</div>";
+  }
+
+  function yearLabel() { return year === ALL ? "All years" : "Up to " + year; }
+
+  function syncTime() {
+    document.querySelectorAll(".map-range").forEach(function (input) {
+      input.value = year === ALL ? YEAR_MAX + 1 : year;
+      input.setAttribute("aria-valuetext", yearLabel());
+      var pct = (input.value - input.min) / (input.max - input.min) * 100;
+      input.style.setProperty("--fill", pct + "%");
+    });
+    document.querySelectorAll(".map-year").forEach(function (o) { o.textContent = yearLabel(); });
+    document.querySelectorAll(".map-play").forEach(function (b) {
+      b.innerHTML = timer ? PAUSE_ICON : PLAY_ICON;
+      b.setAttribute("aria-label", timer ? "Pause" : "Play the years from " + YEAR_MIN);
+      b.classList.toggle("is-playing", !!timer);
+    });
+  }
+
+  function setYear(v) {
+    var next = v > YEAR_MAX ? ALL : v;
+    if (next === year) return;
+    year = next;
+    applyYear();
+    syncTime();
+    if (preview) preview.paint(layer, "year");
+    if (explorer) explorer.paint(layer, "year");
+  }
+
+  function stop() {
+    clearInterval(timer);
+    timer = null;
+    syncTime();
+  }
+
+  function play() {
+    if (timer) { stop(); return; }
+    if (year === ALL || year >= YEAR_MAX) setYear(YEAR_MIN);
+    timer = setInterval(function () {
+      if (year === ALL) { stop(); return; }
+      setYear(year + 1);       // after the last year comes "All", then it stops
+      if (year === ALL) stop();
+    }, 750);
+    syncTime();
+  }
+
+  function bindTime(root) {
+    root.querySelectorAll(".map-range").forEach(function (input) {
+      input.addEventListener("input", function () {
+        if (timer) stop();
+        setYear(+input.value);
+      });
+    });
+    root.querySelectorAll(".map-play").forEach(function (b) { b.addEventListener("click", play); });
   }
 
   // ---------- Toggles, shared by the page and the full-screen map ----------
@@ -648,8 +756,14 @@
   }
 
   bindToggles(document.getElementById("fig-world-map"));
+  var toggles = document.querySelector("#fig-world-map .map-toggles");
+  if (toggles) {
+    toggles.insertAdjacentHTML("afterend", timeControlHtml());
+    bindTime(document.getElementById("fig-world-map"));
+  }
 
   syncControls();
+  syncTime();
   function cellRate(v) { return v === undefined ? "–" : rate(v); }
   KIT.addTable("fig-world-map",
     ["Country", "FDA-authorized AI devices (applicant)", "Devices per million people",

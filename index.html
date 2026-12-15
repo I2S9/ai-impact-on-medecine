@@ -8,16 +8,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=2026-12-15b">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-15c">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js" defer></script>
-  <script src="data/chart-data.js?v=2026-12-15a" defer></script>
+  <script src="data/chart-data.js?v=2026-12-15c" defer></script>
   <script src="js/main.js?v=2026-11-26v" defer></script>
   <script src="js/charts.js?v=2026-12-15a" defer></script>
   <script src="js/research.js?v=2026-11-30a" defer></script>
   <script src="js/origin.js?v=2026-12-08a" defer></script>
   <script src="js/vendor/topojson-client.min.js" defer></script>
   <script src="data/world-110m.js" defer></script>
-  <script src="js/map.js?v=2026-12-15b" defer></script>
+  <script src="js/map.js?v=2026-12-15c" defer></script>
   <script src="js/hero3d.js?v=2026-11-26v" defer></script>
 </head>
 <body>
@@ -507,8 +507,8 @@
               million people. The “Trials vs authorizations” layer sums it up: it compares each country's share of
               the world's AI trials with its share of FDA authorizations. Turkey, Egypt, Italy, Spain and China test far
               more than they bring to market, Israel, Japan and the United States do the opposite, and most of Europe
-              stays close to balance. Switch the layers to compare, hover over a country for its figures, and click the
-              map to explore it full screen.
+              stays close to balance. Switch the layers to compare, press play to watch the map fill in year by year since 2010,
+              hover over a country for its figures, and click the map to explore it full screen.
             </p>
             <div class="map-toggles">
               <div class="chart-filters" role="group" aria-label="Choose what the map shows">
@@ -524,7 +524,7 @@
           </div>
           <div class="map-legend" id="legend-map"></div>
           <div class="chart chart-map" id="chart-world-map" role="img" aria-label="World map on an Equal Earth projection. Authorized AI devices by country of the applicant: United States 713, Israel 121, France 91, China 79. AI clinical trials by country of their sites: China 1,454, United States 1,279, Italy 397, France 371, Turkey 334. Per million inhabitants, devices: Israel 12, Sweden 2.4, Netherlands 2.3, United States 2.1, and trials: Hong Kong 14, Switzerland 12, Singapore 12, Taiwan 10. Share of AI trials compared with share of authorizations: Turkey and Egypt over 50 times more present in trials, China 4.4 times, Israel 8.6 times more present in authorizations, Japan 14 times, United States 2.3 times."></div>
-          <figcaption>Equal Earth projection (Šavrič, Patterson and Jenny, 2018): it is equal-area, so every country keeps its true relative size and the coloured surfaces can be compared fairly, unlike Mercator, which inflates Europe and North America. Its rounded outline still looks familiar. Antarctica is left out. Devices: country of the applicant's address (1,521 devices). Trials: a trial counts once in each country where it has a site (6,280 trials have a known location, and the 721 without one are left out). Places too small for the map, such as Singapore or Hong Kong, are shown as dots. Rates per million inhabitants use the 2025 population (World Bank, or the Ministry of the Interior for Taiwan) and are not computed below 1 million people, where a single device or trial gives an extreme rate (hatched). Trials vs authorizations: ratio of the country's share of AI trials with a known location to its share of authorized devices, with 0.5 added to each count so that a country without any device keeps a finite ratio, computed only for countries with at least 20 devices and trials in all. Sources: openFDA 510(k) and PMA APIs (8 December 2026), FDA AI-Enabled Medical Devices list (June 2026), ClinicalTrials.gov API v2 (30 November 2026), with borders from Natural Earth (1:110m) via world-atlas.</figcaption>
+          <figcaption>Equal Earth projection (Šavrič, Patterson and Jenny, 2018): it is equal-area, so every country keeps its true relative size and the coloured surfaces can be compared fairly, unlike Mercator, which inflates Europe and North America. Its rounded outline still looks familiar. Antarctica is left out. Devices: country of the applicant's address (1,521 devices). Trials: a trial counts once in each country where it has a site (6,280 trials have a known location, and the 721 without one are left out). Places too small for the map, such as Singapore or Hong Kong, are shown as dots. Rates per million inhabitants use the 2025 population (World Bank, or the Ministry of the Interior for Taiwan) and are not computed below 1 million people, where a single device or trial gives an extreme rate (hatched). Trials vs authorizations: ratio of the country's share of AI trials with a known location to its share of authorized devices, with 0.5 added to each count so that a country without any device keeps a finite ratio, computed only for countries with at least 20 devices and trials in all. Time slider: devices authorized and trials started up to the chosen year (devices up to 30 March 2026), while “All” also counts the 317 trials without a start date and those planned after 2026. Rates use the 2025 population for every year. Sources: openFDA 510(k) and PMA APIs (8 December 2026), FDA AI-Enabled Medical Devices list (June 2026), ClinicalTrials.gov API v2 (30 November 2026), with borders from Natural Earth (1:110m) via world-atlas.</figcaption>
         </figure>
       </div>
     </section>

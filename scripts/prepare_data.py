@@ -533,7 +533,17 @@ def world_map(df):
     sites = with_country["countries"].str.split("|").explode().map(by_ctgov)
     if sites.isna().any():
         raise ValueError("Unknown ClinicalTrials.gov country names: add them to country_lookup.csv")
-    trials = sites.reset_index().drop_duplicates()["countries"].value_counts()
+    site_rows = sites.reset_index().drop_duplicates()
+    trials = site_rows["countries"].value_counts()
+
+    # Per year, for the time slider: devices by decision year, trials by start
+    # year (trials without a start date only count in the "All" view).
+    t_year = pd.to_datetime(with_country["start_date"], errors="coerce").dt.year
+    site_rows["year"] = site_rows["index"].map(t_year)
+
+    def by_year(years):
+        counts = years.dropna().astype(int).value_counts().sort_index()
+        return [[int(y), int(n)] for y, n in counts.items()]
 
     rows = []
     for r in lookup.itertuples():
@@ -553,6 +563,8 @@ def world_map(df):
             row["companies"] = [[c, int(k)] for c, k in sub["company_clean"].value_counts().head(3).items()]
         if r.dot_lon:
             row["dot"] = [float(r.dot_lon), float(r.dot_lat)]
+        row["devicesByYear"] = by_year(d.loc[d["country_code"] == r.iso2, "year"])
+        row["trialsByYear"] = by_year(site_rows.loc[site_rows["countries"] == r.iso2, "year"])
         rows.append(row)
     rows.sort(key=lambda x: (-x["devices"], -x["trials"], x["name"]))
 
@@ -564,6 +576,8 @@ def world_map(df):
         "trialsSnapshot": trials_file.stem.rsplit("_", 1)[-1],
         "populationYear": population_file.stem.rsplit("_", 1)[-1] if population_file else None,
         "minPopulation": MIN_POPULATION,
+        "devicesByYear": by_year(d["year"]),
+        "trialsByYear": by_year(t_year),
         "rows": rows,
     }
 
