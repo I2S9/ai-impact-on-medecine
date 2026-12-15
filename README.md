@@ -63,12 +63,13 @@ The website compares the 1,524 AI-enabled medical devices on the FDA list across
 | **Inspiration** | Why we chose this topic |
 | **Behind the hype** | Key figures, definition of the FDA and sources |
 | **Our questions** | Main question and the four supporting questions |
+| **Who we are telling this story to** | Intended audience |
 | **Comparing where AI is authorized** | Six interactive charts (see below) |
 | **When AI arrived, and how it is spread** | Five time and distribution charts |
 | **From papers to patients** | Five charts comparing research, clinical trials and authorizations (Q3) |
 | **Where the devices come from** | Two charts on the applicant country of each device, and a world map comparing authorized devices with AI clinical trials |
-| **Who we are telling this story to** | Intended audience |
-| **Data at hand** | Datasets and known limits |
+| **What we found** | Answers to the main question and to Q1 to Q4 |
+| **Data at hand** | Datasets, known limits and glossary |
 
 ## Charts
 

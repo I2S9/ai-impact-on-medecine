@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=2026-12-15d">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-15g">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js" defer></script>
   <script src="data/chart-data.js?v=2026-12-15c" defer></script>
   <script src="js/main.js?v=2026-11-26v" defer></script>
@@ -72,6 +72,7 @@
           <li><a href="#trends">Trends</a></li>
           <li><a href="#research">Research</a></li>
           <li><a href="#origin">Origin</a></li>
+          <li><a href="#findings">Findings</a></li>
           <li><a href="#data">Data</a></li>
         </ul>
       </div>
@@ -560,6 +561,59 @@
       </div>
     </section>
 
+    <section id="findings" class="section section-tint">
+      <div class="container">
+        <h2 class="reveal">What we found</h2>
+        <p class="lead reveal">
+          AI is entering medicine, but through a narrow door. Most authorized AI tools read medical images, reach the
+          market by showing that they resemble a device already on sale, and rest on little clinical evidence. The
+          revolution announced in the headlines is real in radiology and still small almost everywhere else.
+        </p>
+        <ol class="findings-grid">
+          <li class="finding reveal">
+            <span class="q-num">Q1</span>
+            <h3>Authorizations nearly tripled in five years</h3>
+            <p>
+              The FDA authorized 114 AI devices in 2020 and 333 in 2025, and the pace is still rising. The market is
+              also becoming global: in 2025, 58% of the authorized devices came from companies outside the United
+              States, mostly from Europe (94 devices) and Asia (55).
+            </p>
+          </li>
+          <li class="finding reveal">
+            <span class="q-num">Q2</span>
+            <h3>Radiology dominates because AI works on images</h3>
+            <p>
+              Three devices out of four are in radiology. Medical images are already digital and standardized, which
+              makes them easier to collect for training, and the most common AI outputs are tasks done on images:
+              outlining structures (629 of the 1,421 annotated devices) and measuring them (584). Almost all radiology
+              tools (98.5%) are cleared through the 510(k) pathway, by similarity to an existing device, so each new
+              tool eases the way for the next one. Eight large imaging manufacturers, such as GE, Siemens, Philips
+              and Canon, file about 30% of them.
+            </p>
+          </li>
+          <li class="finding reveal">
+            <span class="q-num">Q3</span>
+            <h3>Research runs ahead, evidence lags behind</h3>
+            <p>
+              Neurology publishes 313 AI papers for every authorized device. The trials meant to test these tools are
+              small, with about a hundred participants for a typical one, and one in three trials started between
+              2019 and 2022 now has an unknown status. China takes part in the most AI trials, but the United States
+              obtains most of the authorizations.
+            </p>
+          </li>
+          <li class="finding reveal">
+            <span class="q-num">Q4</span>
+            <h3>Failures remain hard to see</h3>
+            <p>
+              Public registries were not designed for software. The FDA adverse-event database (MAUDE) does not
+              record whether a device uses AI, so AI failures are likely under-reported. Our next step is to match
+              the FDA recalls and adverse-event reports with the list of AI devices.
+            </p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
     <section id="data" class="section">
       <div class="container">
         <h2 class="reveal">Data at hand</h2>
@@ -613,10 +667,22 @@
         <h3 class="subhead reveal">Known limits</h3>
         <div class="limits-grid">
           <div class="limit reveal"><h4>US-only list</h4><p>Updated retroactively, so yearly counts differ between sources.</p></div>
-          <div class="limit reveal"><h4>No EU equivalent</h4><p>EUDAMED is still incomplete: Europe is shown as a documented gap.</p></div>
+          <div class="limit reveal"><h4>No EU equivalent</h4><p>EUDAMED, the European database, is still incomplete: Europe only appears through companies that file with the FDA.</p></div>
           <div class="limit reveal"><h4>Authorized ≠ used</h4><p>No data on real hospital use: we say “authorized”, not “adopted”.</p></div>
           <div class="limit reveal"><h4>Under-reported failures</h4><p>MAUDE misses AI-specific errors: we plan to cross-check it with recalls and incident reports.</p></div>
         </div>
+
+        <h3 class="subhead reveal">Glossary</h3>
+        <dl class="glossary reveal">
+          <div><dt>FDA</dt><dd>U.S. Food and Drug Administration, the agency that must authorize a medical device before it can be sold in the United States.</dd></div>
+          <div><dt>510(k)</dt><dd>The most common pathway: the company shows that its device is substantially equivalent to a device already on the market.</dd></div>
+          <div><dt>De Novo</dt><dd>Pathway for a new device of low to moderate risk that has no equivalent on the market.</dd></div>
+          <div><dt>PMA</dt><dd>Premarket approval, the strictest pathway, required for high-risk devices and based on clinical evidence.</dd></div>
+          <div><dt>Clinical trial</dt><dd>A study that tests a medical intervention on people. ClinicalTrials.gov is the largest public registry of them.</dd></div>
+          <div><dt>Randomized trial</dt><dd>A trial in which participants are assigned to groups by chance, the strongest design to show that a tool helps patients.</dd></div>
+          <div><dt>MAUDE</dt><dd>The FDA database of adverse-event reports for medical devices, filed by manufacturers, hospitals and patients.</dd></div>
+          <div><dt>Applicant</dt><dd>The company that submits a device to the FDA. Its address gives the country used in our maps.</dd></div>
+        </dl>
       </div>
     </section>
   </main>
@@ -648,11 +714,6 @@
         </g>
       </svg>
       <p><strong>AI at the Doctor's</strong> · Group Polygon · Data Visualization course, Università degli Studi di Genova</p>
-      <ul class="footer-links">
-        <li><a href="https://github.com/I2S9/ai-impact-on-medicine">Source code on GitHub</a></li>
-        <li><a href="#data">Data and limits</a></li>
-        <li><a href="#top">Back to top</a></li>
-      </ul>
       <p class="footer-note">Data: FDA, openFDA, ClinicalTrials.gov, PubMed and World Bank, downloaded between June and December 2026.</p>
     </div>
   </footer>
