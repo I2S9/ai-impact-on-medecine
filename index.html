@@ -5,10 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AI at the Doctor's</title>
   <meta name="description" content="AI at the Doctor's: where is AI actually entering medicine? A data visualization of 1,524 AI-enabled medical devices authorized by the FDA.">
+  <link rel="icon" href="assets/polygon-logo.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="AI at the Doctor's">
+  <meta property="og:description" content="Where is AI actually entering medicine? A data visualization of the AI medical devices authorized by the FDA, the clinical trials behind them and the research around them.">
+  <meta property="og:url" content="https://i2s9.github.io/ai-impact-on-medicine/">
+  <meta property="og:image" content="https://i2s9.github.io/ai-impact-on-medicine/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=2026-12-15c">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-15d">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js" defer></script>
   <script src="data/chart-data.js?v=2026-12-15c" defer></script>
   <script src="js/main.js?v=2026-11-26v" defer></script>
@@ -60,11 +67,11 @@
           <li><a href="#inspiration">Inspiration</a></li>
           <li><a href="#project">Project</a></li>
           <li><a href="#questions">Questions</a></li>
+          <li><a href="#audience">Audience</a></li>
           <li><a href="#charts">Charts</a></li>
           <li><a href="#trends">Trends</a></li>
           <li><a href="#research">Research</a></li>
           <li><a href="#origin">Origin</a></li>
-          <li><a href="#audience">Audience</a></li>
           <li><a href="#data">Data</a></li>
         </ul>
       </div>
@@ -176,6 +183,30 @@
           <li class="question q-3 reveal"><span class="q-num">Q3</span><p>How large is the gap between published research, clinical trials and authorized products?</p></li>
           <li class="question q-4 reveal"><span class="q-num">Q4</span><p>Which incidents or failures have been recorded?</p></li>
         </ol>
+      </div>
+    </section>
+
+    <section id="audience" class="section">
+      <div class="container">
+        <h2 class="reveal">Who we are telling this story to</h2>
+        <div class="audience-grid">
+          <article class="card reveal">
+            <span class="pill pill-1">Primary</span>
+            <h3>Health students &amp; professionals</h3>
+            <p>Which AI tools are really authorized in their field, and how solid is the evidence behind them?</p>
+          </article>
+          <article class="card reveal">
+            <span class="pill pill-2">Secondary</span>
+            <h3>General public interested in health</h3>
+            <p>What does “AI in medicine” actually mean today, beyond the headlines?</p>
+          </article>
+        </div>
+        <ul class="principles reveal">
+          <li>One message per chart</li>
+          <li>Plain-language annotations</li>
+          <li>Glossary for regulatory terms</li>
+          <li>Every number sourced</li>
+        </ul>
       </div>
     </section>
 
@@ -529,30 +560,6 @@
       </div>
     </section>
 
-    <section id="audience" class="section section-tint">
-      <div class="container">
-        <h2 class="reveal">Who we are telling this story to</h2>
-        <div class="audience-grid">
-          <article class="card reveal">
-            <span class="pill pill-1">Primary</span>
-            <h3>Health students &amp; professionals</h3>
-            <p>Which AI tools are really authorized in their field, and how solid is the evidence behind them?</p>
-          </article>
-          <article class="card reveal">
-            <span class="pill pill-2">Secondary</span>
-            <h3>General public interested in health</h3>
-            <p>What does “AI in medicine” actually mean today, beyond the headlines?</p>
-          </article>
-        </div>
-        <ul class="principles reveal">
-          <li>One message per chart</li>
-          <li>Plain-language annotations</li>
-          <li>Glossary for regulatory terms</li>
-          <li>Every number sourced</li>
-        </ul>
-      </div>
-    </section>
-
     <section id="data" class="section">
       <div class="container">
         <h2 class="reveal">Data at hand</h2>
@@ -641,6 +648,12 @@
         </g>
       </svg>
       <p><strong>AI at the Doctor's</strong> · Group Polygon · Data Visualization course, Università degli Studi di Genova</p>
+      <ul class="footer-links">
+        <li><a href="https://github.com/I2S9/ai-impact-on-medicine">Source code on GitHub</a></li>
+        <li><a href="#data">Data and limits</a></li>
+        <li><a href="#top">Back to top</a></li>
+      </ul>
+      <p class="footer-note">Data: FDA, openFDA, ClinicalTrials.gov, PubMed and World Bank, downloaded between June and December 2026.</p>
     </div>
   </footer>
 
