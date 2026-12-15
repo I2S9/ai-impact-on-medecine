@@ -1,6 +1,8 @@
 // World map of the "Where the devices come from" section.
 // Choropleth on an Equal Earth projection: FDA-authorized AI devices by country of
 // the applicant, or AI clinical trials by country of their sites (toggle).
+// On the page the map is a preview: hover for the figures, click to open it full
+// screen, where it can be zoomed with the wheel, dragged, and zoomed onto a country.
 // Data: CHART_DATA.worldMap (scripts/prepare_data.py) and WORLD_TOPO (data/world-110m.js).
 // Helpers (tooltip, registration, tables) come from js/charts.js.
 
@@ -14,6 +16,7 @@
 
   var fmt = KIT.fmt;
   var EASE = KIT.EASE;
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // Sequential ramp, one hue light -> dark (validated as an ordinal ramp:
   // monotone lightness, visible steps, light end >= 2:1 on white).
@@ -22,14 +25,12 @@
 
   var LAYERS = {
     devices: {
-      key: "devices",
       title: "FDA-authorized AI devices, by country of the applicant",
       thresholds: [5, 20, 50, 100],      // 1-4, 5-19, 20-49, 50-99, 100+
       total: DATA.devicesTotal,
       unit: function (n) { return n === 1 ? "authorized AI device" : "authorized AI devices"; }
     },
     trials: {
-      key: "trials",
       title: "AI clinical trials, by country of their sites",
       thresholds: [10, 50, 100, 300],    // 1-9, 10-49, 50-99, 100-299, 300+
       total: DATA.trialsTotal,
@@ -38,47 +39,67 @@
   };
   var layer = "devices";
 
-  // Direct labels for the four leaders of each layer. [lon, lat] of the label
-  // anchor and an optional offset (px) with a leader line for small countries.
-  var LABEL_POS = {
-    "840": { at: [-99, 39] },
-    "156": { at: [104, 33] },
-    "376": { at: [35, 31.4], off: [30, 22] },
-    "250": { at: [2.4, 46.6], off: [-44, -4] },
-    "380": { at: [12.8, 42.6], off: [-8, 34] },
-    "792": { at: [35, 39.2] }
-  };
+  // Countries too small to hold their label at full view get it beside them,
+  // with a leader line (offset in px from the country).
+  var LABEL_OFFSET = { "376": [34, 26] };   // Israel
 
+  // ---------- Geometry, computed once ----------
   var byId = {};
   DATA.rows.forEach(function (r) { byId[r.id] = r; });
 
   var land = topojson.feature(TOPO, TOPO.objects.countries).features
     .filter(function (f) { return f.id !== "010"; }); // Antarctica: no data, a third of the map
+  var landFC = { type: "FeatureCollection", features: land };
   var borders = topojson.mesh(TOPO, TOPO.objects.countries, function (a, b) { return a !== b; });
   var dots = DATA.rows.filter(function (r) { return r.dot; });
 
-  function scale(key) {
+  // Main polygon of each country: anchors its label and frames the zoom
+  // (France without French Guiana, the United States without Alaska).
+  var mainPart = {};
+  land.forEach(function (f) {
+    var g = f.geometry;
+    var part = g;
+    if (g.type === "MultiPolygon") {
+      var best = -1;
+      g.coordinates.forEach(function (c) {
+        var p = { type: "Polygon", coordinates: c };
+        var a = d3.geoArea(p);
+        if (a > best) { best = a; part = p; }
+      });
+    }
+    mainPart[f.id] = { type: "Feature", geometry: part };
+  });
+
+  // Text width, measured with the page font so labels never collide
+  var measureCtx = document.createElement("canvas").getContext("2d");
+  function textWidth(text, size, weight) {
+    measureCtx.font = weight + " " + size + "px Montserrat, Arial, sans-serif";
+    return measureCtx.measureText(text).width;
+  }
+
+  function scaleFor(key) {
     return d3.scaleThreshold().domain(LAYERS[key].thresholds).range(RAMP);
   }
   function fill(r, key) {
     var n = r ? r[key] : 0;
-    return n > 0 ? scale(key)(n) : NONE;
+    return n > 0 ? scaleFor(key)(n) : NONE;
   }
-  function binLabels(key) {
+  // White text on the three darkest steps, navy text on the two lightest
+  function isDark(color) {
+    return color === RAMP[2] || color === RAMP[3] || color === RAMP[4];
+  }
+
+  function bins(key) {
     var t = LAYERS[key].thresholds;
     var out = [{ label: "None", color: NONE }, { label: "1–" + fmt(t[0] - 1), color: RAMP[0] }];
     for (var i = 0; i < t.length - 1; i++) {
       out.push({ label: fmt(t[i]) + "–" + fmt(t[i + 1] - 1), color: RAMP[i + 1] });
     }
-    out.push({ label: fmt(t[t.length - 1]) + " or more", color: RAMP[RAMP.length - 1] });
+    out.push({ label: fmt(t[t.length - 1]) + "+", color: RAMP[RAMP.length - 1] });
     return out;
   }
-  function leaders(key) {
-    return DATA.rows.filter(function (r) { return LABEL_POS[r.id] && r[key] > 0; })
-      .sort(function (a, b) { return b[key] - a[key]; }).slice(0, 4);
-  }
 
-  function tooltipHtml(r) {
+  function tooltipHtml(name, r) {
     var other = layer === "devices" ? "trials" : "devices";
     var lines = [];
     [layer, other].forEach(function (k, i) {
@@ -92,161 +113,380 @@
         return KIT.escapeHtml(c[0]) + " (" + c[1] + ")";
       }).join(", "));
     }
-    return lines;
+    return KIT.tip(KIT.escapeHtml(name), lines);
   }
 
-  // ---------- Legend (bins of the active layer) ----------
-  function drawLegend() {
-    var el = document.getElementById("legend-map");
+  // ---------- Legend: a stepped colour bar, as in print maps ----------
+  function renderLegend(el) {
     if (!el) return;
-    el.innerHTML = "<span class=\"legend-title\">" + KIT.escapeHtml(LAYERS[layer].title) + "</span>" +
-      binLabels(layer).map(function (e) {
-        return "<span class=\"legend-item\"><span class=\"swatch swatch-square\" data-color=\"" + e.color + "\"></span>" +
-          KIT.escapeHtml(e.label) + "</span>";
-      }).join("");
+    var items = bins(layer);
+    el.innerHTML =
+      "<span class=\"map-legend-title\">" + KIT.escapeHtml(LAYERS[layer].title) + "</span>" +
+      "<span class=\"map-legend-bar\">" + items.map(function (e, i) {
+        return "<span class=\"map-legend-step" + (i === 0 ? " is-none" : "") + "\">" +
+          "<span class=\"map-legend-color\" data-color=\"" + e.color + "\"></span>" +
+          "<span class=\"map-legend-label\">" + KIT.escapeHtml(e.label) + "</span></span>";
+      }).join("") + "</span>";
     el.querySelectorAll("[data-color]").forEach(function (s) { s.style.background = s.dataset.color; });
   }
 
-  // ---------- Map ----------
-  var api = null; // set by the latest draw, used by the toggle
-
-  function drawMap(el, width, animate) {
-    var narrow = width < 560;
-    var fc = { type: "FeatureCollection", features: land };
-    var projection = d3.geoEqualEarth().fitWidth(width, fc);
+  // =====================================================================
+  // One map instance. mode "preview" (in the page) or "explore" (full screen).
+  // =====================================================================
+  function createMap(el, width, height, mode, animate) {
+    var explore = mode === "explore";
+    var pad = explore ? 24 : 4;
+    var projection = d3.geoEqualEarth().fitExtent([[pad, pad], [width - pad, height - pad]], landFC);
     var path = d3.geoPath(projection);
-    var b = path.bounds(fc);
-    var height = Math.ceil(b[1][1] - b[0][1]) + 8;
-    projection.fitExtent([[4, 4], [width - 4, height - 4]], fc);
 
-    el.classList.add("map-wrap");
-    var svg = d3.select(el).append("svg").attr("viewBox", [0, 0, width, height].join(" ")).attr("aria-hidden", "true");
+    var svg = d3.select(el).append("svg")
+      .attr("class", "map-svg" + (explore ? " is-explore" : ""))
+      .attr("viewBox", [0, 0, width, height].join(" "))
+      .attr("aria-hidden", "true");
+    if (explore) svg.attr("width", width).attr("height", height);
+
+    // Ocean: catches clicks outside the countries (reset the view)
+    var ocean = svg.append("rect").attr("class", "map-ocean").attr("width", width).attr("height", height);
     var zoomLayer = svg.append("g");
 
+    var hovered = null;
     var countries = zoomLayer.append("g").selectAll("path").data(land).join("path")
       .attr("class", "map-country")
       .attr("d", path)
       .on("pointerenter pointermove", function (event, f) {
-        d3.select(this).classed("is-hover", true).raise();
-        var r = byId[f.id];
-        KIT.showTooltip(event, KIT.tip(KIT.escapeHtml(r ? r.name : f.properties.name), tooltipHtml(r)));
+        if (hovered !== f.id) {
+          hovered = f.id;
+          outline.datum(f).attr("d", path).attr("display", null);
+        }
+        KIT.showTooltip(event, tooltipHtml(byId[f.id] ? byId[f.id].name : f.properties.name, byId[f.id]));
       })
       .on("pointerleave", function () {
-        d3.select(this).classed("is-hover", false);
+        hovered = null;
+        outline.attr("display", "none");
         KIT.hideTooltip();
       });
 
     zoomLayer.append("path").attr("class", "map-borders").attr("d", path(borders));
+    // Hover outline drawn on top of every border
+    var outline = zoomLayer.append("path").attr("class", "map-outline").attr("display", "none");
 
-    // Places too small for a 1:110m map (Singapore, Hong Kong, Malta...): dots.
+    // Places too small for a 1:110m map (Singapore, Hong Kong, Malta...): dots
     var overlay = svg.append("g");
     var dotG = overlay.selectAll("g.map-dot").data(dots).join("g").attr("class", "map-dot")
-      .on("pointerenter pointermove", function (event, r) {
-        KIT.showTooltip(event, KIT.tip(KIT.escapeHtml(r.name), tooltipHtml(r)));
-      })
+      .on("pointerenter pointermove", function (event, r) { KIT.showTooltip(event, tooltipHtml(r.name, r)); })
       .on("pointerleave", KIT.hideTooltip);
-    dotG.append("circle").attr("class", "map-dot-hit").attr("r", 9);
-    var dotMarks = dotG.append("circle").attr("class", "map-dot-mark").attr("r", 4);
+    dotG.append("circle").attr("class", "map-dot-hit").attr("r", 10);
+    var dotMarks = dotG.append("circle").attr("class", "map-dot-mark").attr("r", explore ? 4.5 : 4);
 
     var labelG = overlay.append("g").attr("class", "map-labels");
     var transform = d3.zoomIdentity;
+    var labelSize = explore ? 13 : 12;
 
-    function place(lonlat) { return transform.apply(projection(lonlat)); }
+    function screen(lonlat) { return transform.apply(projection(lonlat)); }
 
-    function positionOverlay() {
-      dotG.attr("transform", function (r) { return "translate(" + place(r.dot) + ")"; });
-      labelG.selectAll("g.map-label").each(function (r) {
-        var pos = LABEL_POS[r.id];
-        var p = place(pos.at);
-        var off = pos.off || [0, 0];
-        var g = d3.select(this);
-        g.select("line").attr("x1", p[0]).attr("y1", p[1]).attr("x2", p[0] + off[0] * 0.8).attr("y2", p[1] + off[1] * 0.8);
-        g.select("text").attr("transform", "translate(" + (p[0] + off[0]) + "," + (p[1] + off[1]) + ")");
+    // Label anchors, in map coordinates
+    var anchors = {};
+    land.forEach(function (f) {
+      var part = mainPart[f.id];
+      anchors[f.id] = { xy: path.centroid(part), area: path.area(part), bounds: path.bounds(part) };
+    });
+
+    // Greedy labelling: biggest values first; a label is placed only if its
+    // country is large enough on screen and it overlaps no label already placed.
+    function placeLabels(fade) {
+      var k = transform.k;
+      var placed = [];
+      var picks = [];
+      var rows = DATA.rows.filter(function (r) { return r[layer] > 0 && anchors[r.id]; })
+        .sort(function (a, b) { return b[layer] - a[layer]; });
+      var max = explore ? 60 : (width < 560 ? 2 : 5);
+      rows.forEach(function (r) {
+        if (picks.length >= max) return;
+        var a = anchors[r.id];
+        var off = LABEL_OFFSET[r.id];
+        var useOffset = false;
+        if (a.area * k * k < (explore ? 950 : 2600)) {
+          if (off && picks.length < 4 && k < 2.5 && width >= 700) useOffset = true;
+          else return;
+        }
+        var p = transform.apply(a.xy);
+        var tx = p[0] + (useOffset ? off[0] : 0);
+        var ty = p[1] + (useOffset ? off[1] : 0);
+        var value = fmt(r[layer]);
+        var w = Math.max(textWidth(r.name, labelSize, 600), textWidth(value, labelSize, 700)) + 6;
+        var h = labelSize * 2.3;
+        var anchor = useOffset ? "start" : "middle";
+        var x0 = anchor === "start" ? tx - 2 : tx - w / 2;
+        var box = [x0, ty - h / 2, x0 + w, ty + h / 2];
+        if (box[0] < 0 || box[2] > width || box[1] < 0 || box[3] > height) return;
+        for (var i = 0; i < placed.length; i++) {
+          var o = placed[i];
+          if (box[0] < o[2] && box[2] > o[0] && box[1] < o[3] && box[3] > o[1]) return;
+        }
+        placed.push(box);
+        picks.push({
+          r: r, x: tx, y: ty, anchor: anchor, value: value,
+          leader: useOffset ? [p[0], p[1], tx - 4, ty - 6] : null,
+          light: !useOffset && isDark(fill(r, layer)),
+          offset: useOffset
+        });
       });
-    }
 
-    function drawLabels(key, fade) {
-      var rows = narrow ? leaders(key).slice(0, 2) : leaders(key);
-      var g = labelG.selectAll("g.map-label").data(rows, function (r) { return r.id; }).join(function (enter) {
+      var g = labelG.selectAll("g.map-label").data(picks, function (d) { return d.r.id; }).join(function (enter) {
         var e = enter.append("g").attr("class", "map-label");
         e.append("line").attr("class", "map-leader");
-        var t = e.append("text").attr("text-anchor", function (r) {
-          var off = LABEL_POS[r.id].off;
-          return off && off[0] < -10 ? "end" : off && off[0] > 10 ? "start" : "middle";
-        });
-        t.append("tspan").attr("class", "map-label-name").attr("x", 0).attr("dy", "-0.15em");
-        t.append("tspan").attr("class", "map-label-value").attr("x", 0).attr("dy", "1.15em");
+        var t = e.append("text");
+        t.append("tspan").attr("class", "map-label-name").attr("x", 0).attr("dy", "-0.2em");
+        t.append("tspan").attr("class", "map-label-value").attr("x", 0).attr("dy", "1.2em");
+        if (fade) e.attr("opacity", 0).transition().delay(fade).duration(400).attr("opacity", 1);
         return e;
       });
-      g.select("line").attr("display", function (r) { return LABEL_POS[r.id].off ? null : "none"; });
-      g.select(".map-label-name").text(function (r) { return r.name; });
-      g.select(".map-label-value").text(function (r) { return fmt(r[key]); });
-      positionOverlay();
-      if (fade) g.attr("opacity", 0).transition().delay(fade).duration(400).attr("opacity", 1);
+      g.classed("is-light", function (d) { return d.light; })
+        .classed("is-offset", function (d) { return d.offset; });
+      g.select("line").attr("display", function (d) { return d.leader ? null : "none"; })
+        .attr("x1", function (d) { return d.leader ? d.leader[0] : 0; })
+        .attr("y1", function (d) { return d.leader ? d.leader[1] : 0; })
+        .attr("x2", function (d) { return d.leader ? d.leader[2] : 0; })
+        .attr("y2", function (d) { return d.leader ? d.leader[3] : 0; });
+      g.select("text").attr("text-anchor", function (d) { return d.anchor; })
+        .attr("font-size", labelSize)
+        .attr("transform", function (d) { return "translate(" + d.x + "," + d.y + ")"; });
+      g.select(".map-label-name").text(function (d) { return d.r.name; });
+      g.select(".map-label-value").text(function (d) { return d.value; });
     }
 
-    function paint(key, mode) {
-      if (mode === "sweep") {
+    function positionDots() {
+      dotG.attr("transform", function (r) { return "translate(" + screen(r.dot) + ")"; });
+    }
+
+    function paint(key, how) {
+      if (how === "sweep") {
         countries.attr("fill", NONE).transition()
-          .delay(function (f) { return Math.max(0, path.centroid(f)[0] / width) * 900; })
+          .delay(function (f) { return Math.max(0, anchors[f.id].xy[0] / width) * 900; })
           .duration(600).ease(EASE)
           .attr("fill", function (f) { return fill(byId[f.id], key); });
         dotMarks.attr("fill", NONE).transition().delay(function (r) { return projection(r.dot)[0] / width * 900; })
           .duration(600).attr("fill", function (r) { return fill(r, key); });
-        drawLabels(key, 1300);
-      } else if (mode === "fade") {
+        labelG.selectAll("*").remove();
+        placeLabels(1300);
+      } else if (how === "fade") {
         countries.transition().duration(600).ease(EASE).attr("fill", function (f) { return fill(byId[f.id], key); });
         dotMarks.transition().duration(600).attr("fill", function (r) { return fill(r, key); });
-        drawLabels(key, 300);
+        labelG.selectAll("*").remove();
+        placeLabels(250);
       } else {
         countries.attr("fill", function (f) { return fill(byId[f.id], key); });
         dotMarks.attr("fill", function (r) { return fill(r, key); });
-        drawLabels(key, 0);
+        placeLabels(0);
       }
     }
 
-    // Zoom and pan: drag or pinch, the buttons, or ctrl + wheel (a plain wheel keeps scrolling the page).
-    var zoom = d3.zoom().scaleExtent([1, 8])
+    positionDots();
+    var instance = { paint: paint };
+
+    if (!explore) {
+      // Preview: a click anywhere opens the full-screen map
+      svg.on("click", function () { openExplorer(); });
+      paint(layer, animate ? "sweep" : "static");
+      return instance;
+    }
+
+    // ---------- Full screen: wheel zoom, drag, pinch, double-click, click a country ----------
+    var frame = 0;
+    var zoom = d3.zoom()
+      .scaleExtent([1, 12])
       .translateExtent([[0, 0], [width, height]])
-      .filter(function (event) { return event.type === "wheel" ? event.ctrlKey : !event.button; })
+      .on("start", function () { svg.classed("is-dragging", true); })
+      .on("end", function () { svg.classed("is-dragging", false); })
       .on("zoom", function (event) {
         transform = event.transform;
         zoomLayer.attr("transform", transform);
-        positionOverlay();
+        positionDots();
+        if (!frame) {
+          frame = requestAnimationFrame(function () { frame = 0; placeLabels(0); });
+        }
+        if (event.sourceEvent) KIT.hideTooltip();
       });
-    svg.call(zoom);
+    svg.call(zoom).on("dblclick.zoom", null);
+    svg.on("dblclick", function (event) {
+      svg.transition().duration(450).call(zoom.scaleBy, 2, d3.pointer(event));
+    });
 
-    var controls = d3.select(el).append("div").attr("class", "map-zoom");
-    [["+", "Zoom in", function () { svg.transition().duration(400).call(zoom.scaleBy, 2); }],
-      ["−", "Zoom out", function () { svg.transition().duration(400).call(zoom.scaleBy, 0.5); }],
-      ["⟲", "Reset the view", function () { svg.transition().duration(500).call(zoom.transform, d3.zoomIdentity); }]]
-      .forEach(function (c) {
-        controls.append("button").attr("type", "button").attr("aria-label", c[1]).attr("title", c[1])
-          .text(c[0]).on("click", c[2]);
-      });
+    var focused = null;
+    function zoomToCountry(f) {
+      var b = anchors[f.id].bounds;
+      var dx = b[1][0] - b[0][0];
+      var dy = b[1][1] - b[0][1];
+      var k = Math.max(1, Math.min(8, 0.6 / Math.max(dx / width, dy / height)));
+      var cx = (b[0][0] + b[1][0]) / 2;
+      var cy = (b[0][1] + b[1][1]) / 2;
+      svg.transition().duration(reduceMotion ? 0 : 750).ease(d3.easeCubicInOut)
+        .call(zoom.transform, d3.zoomIdentity.translate(width / 2, height / 2).scale(k).translate(-cx, -cy));
+    }
+    function reset() {
+      focused = null;
+      svg.transition().duration(reduceMotion ? 0 : 650).ease(d3.easeCubicInOut).call(zoom.transform, d3.zoomIdentity);
+    }
+    countries.on("click", function (event, f) {
+      if (event.defaultPrevented) return; // end of a drag
+      event.stopPropagation();
+      if (focused === f.id) { reset(); return; }
+      focused = f.id;
+      zoomToCountry(f);
+    });
+    ocean.on("click", function (event) {
+      if (!event.defaultPrevented && transform.k > 1) reset();
+    });
 
-    paint(layer, animate ? "sweep" : "static");
-    api = { paint: paint };
+    instance.zoomBy = function (factor) { svg.transition().duration(350).call(zoom.scaleBy, factor); };
+    instance.reset = reset;
+    paint(layer, "static");
+    return instance;
   }
 
-  // ---------- Toggle between the two layers ----------
-  var buttons = document.querySelectorAll("#fig-world-map [data-layer]");
-  buttons.forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      if (btn.dataset.layer === layer) return;
-      layer = btn.dataset.layer;
-      buttons.forEach(function (b) {
-        var on = b === btn;
-        b.classList.toggle("is-active", on);
-        b.setAttribute("aria-pressed", on ? "true" : "false");
-      });
-      drawLegend();
-      if (api) api.paint(layer, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "static" : "fade");
+  // =====================================================================
+  // Page preview
+  // =====================================================================
+  var preview = null;
+
+  function drawPreview(el, width, animate) {
+    var height = Math.round(width * 0.47);
+    el.classList.add("map-wrap");
+    preview = createMap(el, width, height, "preview", animate);
+
+    var open = document.createElement("button");
+    open.type = "button";
+    open.className = "map-open";
+    open.innerHTML = "<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M10 2h4v4M6 14H2v-4M14 2 9.5 6.5M2 14l4.5-4.5\"/></svg>" +
+      "<span>Explore the map</span>";
+    open.addEventListener("click", function (e) { e.stopPropagation(); openExplorer(); });
+    el.appendChild(open);
+  }
+
+  // =====================================================================
+  // Full-screen explorer
+  // =====================================================================
+  var modal = null;
+  var explorer = null;
+  var lastFocus = null;
+
+  function buildModal() {
+    modal = document.createElement("div");
+    modal.className = "map-modal";
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.setAttribute("aria-labelledby", "map-modal-title");
+    modal.innerHTML =
+      "<div class=\"map-modal-head\">" +
+        "<div class=\"map-modal-heading\">" +
+          "<p class=\"map-modal-kicker\">Where medical AI is tested, and where it is authorized</p>" +
+          "<h3 id=\"map-modal-title\">" + KIT.escapeHtml(document.querySelector("#fig-world-map h3").textContent) + "</h3>" +
+        "</div>" +
+        "<button type=\"button\" class=\"map-close\" aria-label=\"Close the map\">" +
+          "<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M3 3l10 10M13 3 3 13\"/></svg></button>" +
+        "<div class=\"map-modal-controls\">" +
+          "<div class=\"chart-filters\" role=\"group\" aria-label=\"Choose what the map shows\">" +
+            "<button type=\"button\" class=\"filter\" data-layer=\"devices\">Authorized devices</button>" +
+            "<button type=\"button\" class=\"filter\" data-layer=\"trials\">AI clinical trials</button>" +
+          "</div>" +
+          "<div class=\"map-legend\" id=\"legend-map-modal\"></div>" +
+        "</div>" +
+      "</div>" +
+      "<div class=\"map-modal-body\">" +
+        "<div class=\"map-stage\"></div>" +
+        "<div class=\"map-zoom\" role=\"group\" aria-label=\"Zoom\">" +
+          "<button type=\"button\" data-zoom=\"in\" aria-label=\"Zoom in\" title=\"Zoom in\">+</button>" +
+          "<button type=\"button\" data-zoom=\"out\" aria-label=\"Zoom out\" title=\"Zoom out\">−</button>" +
+          "<button type=\"button\" data-zoom=\"reset\" aria-label=\"Show the whole world\" title=\"Show the whole world\">" +
+            "<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"8\" r=\"5.5\"/><path d=\"M2.5 8h11M8 2.5c-2 2-2 9 0 11M8 2.5c2 2 2 9 0 11\"/></svg></button>" +
+        "</div>" +
+        "<p class=\"map-help\">" + (window.matchMedia("(pointer: coarse)").matches
+          ? "Pinch to zoom · drag to move · tap a country to zoom on it"
+          : "Scroll to zoom · drag to move · click a country to zoom on it · Esc to close") + "</p>" +
+      "</div>";
+    document.body.appendChild(modal);
+
+    modal.querySelector(".map-close").addEventListener("click", closeExplorer);
+    modal.querySelectorAll("[data-layer]").forEach(function (b) {
+      b.addEventListener("click", function () { setLayer(b.dataset.layer); });
     });
+    modal.querySelectorAll("[data-zoom]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        if (!explorer) return;
+        if (b.dataset.zoom === "in") explorer.zoomBy(2);
+        else if (b.dataset.zoom === "out") explorer.zoomBy(0.5);
+        else explorer.reset();
+      });
+    });
+    document.addEventListener("keydown", function (e) {
+      if (!modal.classList.contains("is-open")) return;
+      if (e.key === "Escape") closeExplorer();
+      if (e.key === "Tab") { // keep the focus inside the dialog
+        var f = modal.querySelectorAll("button");
+        var first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
+    var timer;
+    window.addEventListener("resize", function () {
+      clearTimeout(timer);
+      timer = setTimeout(function () { if (modal.classList.contains("is-open")) drawExplorer(); }, 150);
+    });
+  }
+
+  function drawExplorer() {
+    var stage = modal.querySelector(".map-stage");
+    stage.innerHTML = "";
+    explorer = createMap(stage, stage.clientWidth, stage.clientHeight, "explore", false);
+  }
+
+  function openExplorer() {
+    if (!modal) buildModal();
+    lastFocus = document.activeElement;
+    KIT.hideTooltip();
+    syncControls();
+    document.documentElement.classList.add("map-modal-open");
+    modal.classList.add("is-open");
+    drawExplorer();
+    modal.querySelector(".map-close").focus();
+  }
+
+  function closeExplorer() {
+    modal.classList.remove("is-open");
+    document.documentElement.classList.remove("map-modal-open");
+    KIT.hideTooltip();
+    explorer = null;
+    modal.querySelector(".map-stage").innerHTML = "";
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  // ---------- Layer toggle, shared by the page and the full-screen map ----------
+  function syncControls() {
+    document.querySelectorAll("#fig-world-map [data-layer], .map-modal [data-layer]").forEach(function (b) {
+      var on = b.dataset.layer === layer;
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    renderLegend(document.getElementById("legend-map"));
+    renderLegend(document.getElementById("legend-map-modal"));
+  }
+
+  function setLayer(key) {
+    if (key === layer) return;
+    layer = key;
+    syncControls();
+    var how = reduceMotion ? "static" : "fade";
+    if (preview) preview.paint(layer, how);
+    if (explorer) explorer.paint(layer, how);
+  }
+
+  document.querySelectorAll("#fig-world-map [data-layer]").forEach(function (b) {
+    b.addEventListener("click", function () { setLayer(b.dataset.layer); });
   });
 
-  drawLegend();
+  syncControls();
   KIT.addTable("fig-world-map", ["Country", "FDA-authorized AI devices (applicant)", "AI clinical trials (sites)"],
     DATA.rows.map(function (r) { return [r.name, fmt(r.devices), fmt(r.trials)]; }));
-  KIT.register("chart-world-map", drawMap);
+  KIT.register("chart-world-map", drawPreview);
 })();

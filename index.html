@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=2026-11-26v">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-12a">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js" defer></script>
   <script src="data/chart-data.js?v=2026-12-11a" defer></script>
   <script src="js/main.js?v=2026-11-26v" defer></script>
@@ -17,7 +17,7 @@
   <script src="js/origin.js?v=2026-12-08a" defer></script>
   <script src="js/vendor/topojson-client.min.js" defer></script>
   <script src="data/world-110m.js" defer></script>
-  <script src="js/map.js?v=2026-12-11a" defer></script>
+  <script src="js/map.js?v=2026-12-12a" defer></script>
   <script src="js/hero3d.js?v=2026-11-26v" defer></script>
 </head>
 <body>
@@ -506,14 +506,14 @@
               Chinese companies hold only 79 FDA authorizations against 713 for American ones. Turkey (334 trials,
               1 device) and Egypt (133 trials, none) test AI without bringing it to the US market, while Israel
               obtains more authorizations (121) than it runs trials (58). Switch the layer to compare, hover over
-              a country for both figures, and zoom in on Europe with the buttons or by dragging.
+              a country for both figures, and click the map to explore it full screen.
             </p>
             <div class="chart-filters" role="group" aria-label="Choose what the map shows">
               <button type="button" class="filter is-active" data-layer="devices" aria-pressed="true">Authorized devices</button>
               <button type="button" class="filter" data-layer="trials" aria-pressed="false">AI clinical trials</button>
             </div>
           </div>
-          <div class="chart-legend chart-legend-map" id="legend-map"></div>
+          <div class="map-legend" id="legend-map"></div>
           <div class="chart chart-map" id="chart-world-map" role="img" aria-label="World map on an Equal Earth projection. Authorized AI devices by country of the applicant: United States 713, Israel 121, France 91, China 79. AI clinical trials by country of their sites: China 1,454, United States 1,279, Italy 397, France 371, Turkey 334."></div>
           <figcaption>Equal Earth projection (Šavrič, Patterson and Jenny, 2018): it is equal-area, so every country keeps its true relative size and the coloured surfaces can be compared fairly, unlike Mercator, which inflates Europe and North America; its rounded outline still looks familiar. Antarctica is left out. Devices: country of the applicant's address (1,521 devices). Trials: a trial counts once in each country where it has a site (6,280 trials with a known location; 721 without one are left out). Places too small for the map, such as Singapore or Hong Kong, are shown as dots. Sources: openFDA 510(k) and PMA APIs (8 December 2026), FDA AI-Enabled Medical Devices list (June 2026), ClinicalTrials.gov API v2 (30 November 2026); borders from Natural Earth (1:110m) via world-atlas.</figcaption>
         </figure>
