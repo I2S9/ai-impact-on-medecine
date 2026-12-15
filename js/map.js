@@ -23,21 +23,50 @@
   var RAMP = ["#86b9f2", "#5499e8", "#2a78d6", "#1958ad", "#0d3b7a"];
   var NONE = "#e6ebef";   // no device / no trial: neutral grey, no hue
 
+  // Four layers: a measure (devices or trials) x a scale (total or per million people)
+  function rate(v) {
+    if (v >= 10) return fmt(Math.round(v));
+    return v > 0 && v < 0.1 ? v.toFixed(2) : v.toFixed(1);
+  }
+  function plain(v) { return String(v); } // legend steps: 0.25, 0.5, 1, 2
   var LAYERS = {
     devices: {
       title: "FDA-authorized AI devices, by country of the applicant",
       thresholds: [5, 20, 50, 100],      // 1-4, 5-19, 20-49, 50-99, 100+
-      total: DATA.devicesTotal,
-      unit: function (n) { return n === 1 ? "authorized AI device" : "authorized AI devices"; }
+      format: fmt
     },
     trials: {
       title: "AI clinical trials, by country of their sites",
       thresholds: [10, 50, 100, 300],    // 1-9, 10-49, 50-99, 100-299, 300+
+      format: fmt
+    },
+    devicesPerM: {
+      title: "FDA-authorized AI devices per million inhabitants, by country of the applicant",
+      thresholds: [0.25, 0.5, 1, 2],
+      format: rate,
+      perM: true
+    },
+    trialsPerM: {
+      title: "AI clinical trials per million inhabitants, by country of their sites",
+      thresholds: [0.5, 2, 5, 10],
+      format: rate,
+      perM: true
+    }
+  };
+  var MEASURES = {
+    devices: {
+      total: DATA.devicesTotal,
+      unit: function (n) { return n === 1 ? "authorized AI device" : "authorized AI devices"; }
+    },
+    trials: {
       total: DATA.trialsTotal,
       unit: function (n) { return n === 1 ? "AI clinical trial" : "AI clinical trials"; }
     }
   };
+  var measure = "devices";
+  var perCapita = false;
   var layer = "devices";
+  function layerKey() { return measure + (perCapita ? "PerM" : ""); }
 
   // Countries too small to hold their label at full view get it beside them,
   // with a leader line (offset in px from the country).
@@ -80,8 +109,15 @@
   function scaleFor(key) {
     return d3.scaleThreshold().domain(LAYERS[key].thresholds).range(RAMP);
   }
-  function fill(r, key) {
-    var n = r ? r[key] : 0;
+  // A country with devices or trials but under 1 million inhabitants (or without
+  // population data) has no rate: hatched. Zero stays zero whatever the population.
+  function hasValue(r, key) {
+    if (!LAYERS[key].perM || !r) return true;
+    return r[key] !== undefined || r[key.replace("PerM", "")] === 0;
+  }
+  function fill(r, key, naFill) {
+    if (!hasValue(r, key)) return naFill;
+    var n = r && r[key] !== undefined ? r[key] : 0;
     return n > 0 ? scaleFor(key)(n) : NONE;
   }
   // White text on the three darkest steps, navy text on the two lightest
@@ -90,24 +126,41 @@
   }
 
   function bins(key) {
-    var t = LAYERS[key].thresholds;
-    var out = [{ label: "None", color: NONE }, { label: "1–" + fmt(t[0] - 1), color: RAMP[0] }];
-    for (var i = 0; i < t.length - 1; i++) {
-      out.push({ label: fmt(t[i]) + "–" + fmt(t[i + 1] - 1), color: RAMP[i + 1] });
+    var L = LAYERS[key];
+    var t = L.thresholds;
+    var out = [{ label: "None", color: NONE }];
+    if (L.perM) {
+      out.push({ label: "Under " + plain(t[0]), color: RAMP[0] });
+      for (var i = 0; i < t.length - 1; i++) {
+        out.push({ label: plain(t[i]) + "–" + plain(t[i + 1]), color: RAMP[i + 1] });
+      }
+    } else {
+      out.push({ label: "1–" + fmt(t[0] - 1), color: RAMP[0] });
+      for (var j = 0; j < t.length - 1; j++) {
+        out.push({ label: fmt(t[j]) + "–" + fmt(t[j + 1] - 1), color: RAMP[j + 1] });
+      }
     }
-    out.push({ label: fmt(t[t.length - 1]) + "+", color: RAMP[RAMP.length - 1] });
+    out.push({ label: (L.perM ? plain : fmt)(t[t.length - 1]) + "+", color: RAMP[RAMP.length - 1] });
     return out;
   }
 
   function tooltipHtml(name, r) {
-    var other = layer === "devices" ? "trials" : "devices";
     var lines = [];
-    [layer, other].forEach(function (k, i) {
-      var n = r ? r[k] : 0;
-      var share = n ? " · " + KIT.pct(n / LAYERS[k].total * 100) + " of the total" : "";
-      var text = fmt(n) + " " + LAYERS[k].unit(n) + share;
+    [measure, measure === "devices" ? "trials" : "devices"].forEach(function (m, i) {
+      var n = r ? r[m] : 0;
+      var M = MEASURES[m];
+      var text = fmt(n) + " " + M.unit(n);
+      if (r && r[m + "PerM"] !== undefined) text += " · " + rate(r[m + "PerM"]) + " per million people";
+      else if (n) text += " · " + KIT.pct(n / M.total * 100) + " of the total";
       lines.push(i === 0 ? "<b>" + text + "</b>" : text);
     });
+    if (r && r.population) {
+      var p = r.population;
+      lines.push("Population: " + (p >= 1e6 ? (p / 1e6).toFixed(p >= 1e7 ? 0 : 1) + " million" : fmt(p)) +
+        (p < DATA.minPopulation ? " (too small for a rate)" : ""));
+    } else if (perCapita && r && r[measure] > 0) {
+      lines.push("No population data: no rate");
+    }
     if (r && r.companies && r.companies.length) {
       lines.push("Main applicants: " + r.companies.map(function (c) {
         return KIT.escapeHtml(c[0]) + " (" + c[1] + ")";
@@ -126,7 +179,11 @@
         return "<span class=\"map-legend-step" + (i === 0 ? " is-none" : "") + "\">" +
           "<span class=\"map-legend-color\" data-color=\"" + e.color + "\"></span>" +
           "<span class=\"map-legend-label\">" + KIT.escapeHtml(e.label) + "</span></span>";
-      }).join("") + "</span>";
+      }).join("") +
+      (LAYERS[layer].perM
+        ? "<span class=\"map-legend-step is-na\"><span class=\"map-legend-color\"></span>" +
+          "<span class=\"map-legend-label\">Under 1M people</span></span>"
+        : "") + "</span>";
     el.querySelectorAll("[data-color]").forEach(function (s) { s.style.background = s.dataset.color; });
   }
 
@@ -144,6 +201,18 @@
       .attr("viewBox", [0, 0, width, height].join(" "))
       .attr("aria-hidden", "true");
     if (explore) svg.attr("width", width).attr("height", height);
+
+    // Hatching for countries without a rate (under 1 million people)
+    var naId = "map-na-" + mode;
+    var naFill = "url(#" + naId + ")";
+    svg.append("defs").append("pattern").attr("id", naId)
+      .attr("width", 5).attr("height", 5).attr("patternUnits", "userSpaceOnUse")
+      .attr("patternTransform", "rotate(45)")
+      .call(function (pt) {
+        pt.append("rect").attr("width", 5).attr("height", 5).attr("fill", "#f1f4f6");
+        pt.append("line").attr("x1", 0).attr("y1", 0).attr("x2", 0).attr("y2", 5)
+          .attr("stroke", "#c5d0d8").attr("stroke-width", 1.4);
+      });
 
     // Ocean: catches clicks outside the countries (reset the view)
     var ocean = svg.append("rect").attr("class", "map-ocean").attr("width", width).attr("height", height);
@@ -212,7 +281,7 @@
         var p = transform.apply(a.xy);
         var tx = p[0] + (useOffset ? off[0] : 0);
         var ty = p[1] + (useOffset ? off[1] : 0);
-        var value = fmt(r[layer]);
+        var value = LAYERS[layer].format(r[layer]);
         var w = Math.max(textWidth(r.name, labelSize, 600), textWidth(value, labelSize, 700)) + 6;
         var h = labelSize * 2.3;
         var anchor = useOffset ? "start" : "middle";
@@ -227,7 +296,7 @@
         picks.push({
           r: r, x: tx, y: ty, anchor: anchor, value: value,
           leader: useOffset ? [p[0], p[1], tx - 4, ty - 6] : null,
-          light: !useOffset && isDark(fill(r, layer)),
+          light: !useOffset && isDark(fill(r, layer, naFill)),
           offset: useOffset
         });
       });
@@ -264,19 +333,19 @@
         countries.attr("fill", NONE).transition()
           .delay(function (f) { return Math.max(0, anchors[f.id].xy[0] / width) * 900; })
           .duration(600).ease(EASE)
-          .attr("fill", function (f) { return fill(byId[f.id], key); });
+          .attr("fill", function (f) { return fill(byId[f.id], key, naFill); });
         dotMarks.attr("fill", NONE).transition().delay(function (r) { return projection(r.dot)[0] / width * 900; })
-          .duration(600).attr("fill", function (r) { return fill(r, key); });
+          .duration(600).attr("fill", function (r) { return fill(r, key, naFill); });
         labelG.selectAll("*").remove();
         placeLabels(1300);
       } else if (how === "fade") {
-        countries.transition().duration(600).ease(EASE).attr("fill", function (f) { return fill(byId[f.id], key); });
-        dotMarks.transition().duration(600).attr("fill", function (r) { return fill(r, key); });
+        countries.transition().duration(600).ease(EASE).attr("fill", function (f) { return fill(byId[f.id], key, naFill); });
+        dotMarks.transition().duration(600).attr("fill", function (r) { return fill(r, key, naFill); });
         labelG.selectAll("*").remove();
         placeLabels(250);
       } else {
-        countries.attr("fill", function (f) { return fill(byId[f.id], key); });
-        dotMarks.attr("fill", function (r) { return fill(r, key); });
+        countries.attr("fill", function (f) { return fill(byId[f.id], key, naFill); });
+        dotMarks.attr("fill", function (r) { return fill(r, key, naFill); });
         placeLabels(0);
       }
     }
@@ -385,9 +454,15 @@
         "<button type=\"button\" class=\"map-close\" aria-label=\"Close the map\">" +
           "<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M3 3l10 10M13 3 3 13\"/></svg></button>" +
         "<div class=\"map-modal-controls\">" +
-          "<div class=\"chart-filters\" role=\"group\" aria-label=\"Choose what the map shows\">" +
-            "<button type=\"button\" class=\"filter\" data-layer=\"devices\">Authorized devices</button>" +
-            "<button type=\"button\" class=\"filter\" data-layer=\"trials\">AI clinical trials</button>" +
+          "<div class=\"map-toggles\">" +
+            "<div class=\"chart-filters\" role=\"group\" aria-label=\"Choose what the map shows\">" +
+              "<button type=\"button\" class=\"filter\" data-measure=\"devices\">Authorized devices</button>" +
+              "<button type=\"button\" class=\"filter\" data-measure=\"trials\">AI clinical trials</button>" +
+            "</div>" +
+            "<div class=\"chart-filters\" role=\"group\" aria-label=\"Count or rate\">" +
+              "<button type=\"button\" class=\"filter\" data-scale=\"total\">Total</button>" +
+              "<button type=\"button\" class=\"filter\" data-scale=\"perM\">Per million people</button>" +
+            "</div>" +
           "</div>" +
           "<div class=\"map-legend\" id=\"legend-map-modal\"></div>" +
         "</div>" +
@@ -407,9 +482,7 @@
     document.body.appendChild(modal);
 
     modal.querySelector(".map-close").addEventListener("click", closeExplorer);
-    modal.querySelectorAll("[data-layer]").forEach(function (b) {
-      b.addEventListener("click", function () { setLayer(b.dataset.layer); });
-    });
+    bindToggles(modal);
     modal.querySelectorAll("[data-zoom]").forEach(function (b) {
       b.addEventListener("click", function () {
         if (!explorer) return;
@@ -461,10 +534,15 @@
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
 
-  // ---------- Layer toggle, shared by the page and the full-screen map ----------
+  // ---------- Toggles, shared by the page and the full-screen map ----------
   function syncControls() {
-    document.querySelectorAll("#fig-world-map [data-layer], .map-modal [data-layer]").forEach(function (b) {
-      var on = b.dataset.layer === layer;
+    document.querySelectorAll("#fig-world-map [data-measure], .map-modal [data-measure]").forEach(function (b) {
+      var on = b.dataset.measure === measure;
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    document.querySelectorAll("#fig-world-map [data-scale], .map-modal [data-scale]").forEach(function (b) {
+      var on = (b.dataset.scale === "perM") === perCapita;
       b.classList.toggle("is-active", on);
       b.setAttribute("aria-pressed", on ? "true" : "false");
     });
@@ -472,7 +550,8 @@
     renderLegend(document.getElementById("legend-map-modal"));
   }
 
-  function setLayer(key) {
+  function update() {
+    var key = layerKey();
     if (key === layer) return;
     layer = key;
     syncControls();
@@ -481,12 +560,24 @@
     if (explorer) explorer.paint(layer, how);
   }
 
-  document.querySelectorAll("#fig-world-map [data-layer]").forEach(function (b) {
-    b.addEventListener("click", function () { setLayer(b.dataset.layer); });
-  });
+  function bindToggles(root) {
+    root.querySelectorAll("[data-measure]").forEach(function (b) {
+      b.addEventListener("click", function () { measure = b.dataset.measure; update(); });
+    });
+    root.querySelectorAll("[data-scale]").forEach(function (b) {
+      b.addEventListener("click", function () { perCapita = b.dataset.scale === "perM"; update(); });
+    });
+  }
+
+  bindToggles(document.getElementById("fig-world-map"));
 
   syncControls();
-  KIT.addTable("fig-world-map", ["Country", "FDA-authorized AI devices (applicant)", "AI clinical trials (sites)"],
-    DATA.rows.map(function (r) { return [r.name, fmt(r.devices), fmt(r.trials)]; }));
+  function cellRate(v) { return v === undefined ? "–" : rate(v); }
+  KIT.addTable("fig-world-map",
+    ["Country", "FDA-authorized AI devices (applicant)", "Devices per million people",
+      "AI clinical trials (sites)", "Trials per million people"],
+    DATA.rows.map(function (r) {
+      return [r.name, fmt(r.devices), cellRate(r.devicesPerM), fmt(r.trials), cellRate(r.trialsPerM)];
+    }));
   KIT.register("chart-world-map", drawPreview);
 })();

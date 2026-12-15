@@ -14,6 +14,8 @@ Input : data/raw/fda_ai_devices_2026-06-29.csv
         data/raw/fda_ai_origin_<date>.csv
         Country of the applicant of each device (openFDA), downloaded by
         scripts/fetch_origin_data.py (section "Where the devices come from").
+        data/raw/population_<year>.csv
+        World Bank population (and Taiwan), from scripts/fetch_population.py (world map rates).
         data/raw/country_lookup.csv
         ISO codes, map ids and ClinicalTrials.gov names of every country (world map).
 
@@ -496,16 +498,27 @@ def origin(df):
 # names of ClinicalTrials.gov to the ISO numeric ids of the world map
 # (data/world-110m.json). Places too small for the 1:110m map get a dot position.
 
+MIN_POPULATION = 1_000_000
+
+
 def world_map(df):
     """One row per country: FDA-authorized AI devices (applicant) and AI trials (site)."""
     origin_file = latest("fda_ai_origin_*.csv")
     trials_file = latest("clinicaltrials_ai_*.csv")
     lookup_file = ROOT / "data" / "raw" / "country_lookup.csv"
+    population_file = latest("population_*.csv")
     if not origin_file or not trials_file or not lookup_file.exists():
         print("Map raw data missing: run the fetch scripts first")
         return None
     lookup = pd.read_csv(lookup_file, keep_default_na=False, dtype=str)
     by_ctgov = {r.ctgov_name: r.iso2 for r in lookup.itertuples() if r.ctgov_name}
+
+    # Population, for rates per million inhabitants. Below 1 million people one
+    # device or one trial already gives a very high rate, so no rate is computed.
+    population = {}
+    if population_file:
+        pop = pd.read_csv(population_file, keep_default_na=False)
+        population = dict(zip(pop["iso3"], pop["population"]))
 
     # Devices: country of the applicant's address
     o = pd.read_csv(origin_file, keep_default_na=False)[["submission_number", "country_code"]]
@@ -529,6 +542,12 @@ def world_map(df):
         if n_dev == 0 and n_tri == 0:
             continue
         row = {"id": r.iso_numeric, "name": r.name, "devices": n_dev, "trials": n_tri}
+        people = population.get(r.iso3)
+        if people:
+            row["population"] = int(people)
+        if people and people >= MIN_POPULATION:
+            row["devicesPerM"] = round(n_dev / people * 1e6, 2)
+            row["trialsPerM"] = round(n_tri / people * 1e6, 2)
         if n_dev:
             sub = d[d["country_code"] == r.iso2]
             row["companies"] = [[c, int(k)] for c, k in sub["company_clean"].value_counts().head(3).items()]
@@ -543,6 +562,8 @@ def world_map(df):
         "trialsNoCountry": int(len(t) - len(with_country)),
         "originSnapshot": origin_file.stem.rsplit("_", 1)[-1],
         "trialsSnapshot": trials_file.stem.rsplit("_", 1)[-1],
+        "populationYear": population_file.stem.rsplit("_", 1)[-1] if population_file else None,
+        "minPopulation": MIN_POPULATION,
         "rows": rows,
     }
 
