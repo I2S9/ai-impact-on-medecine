@@ -17,13 +17,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=2026-12-15g">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js" defer></script>
-  <script src="data/chart-data.js?v=2026-12-15c" defer></script>
+  <script src="data/chart-data.js?v=2026-12-15h" defer></script>
   <script src="js/main.js?v=2026-11-26v" defer></script>
   <script src="js/charts.js?v=2026-12-15a" defer></script>
   <script src="js/research.js?v=2026-11-30a" defer></script>
   <script src="js/origin.js?v=2026-12-08a" defer></script>
   <script src="js/vendor/topojson-client.min.js" defer></script>
   <script src="data/world-110m.js" defer></script>
+  <script src="js/incidents.js?v=2026-12-15a" defer></script>
   <script src="js/map.js?v=2026-12-15c" defer></script>
   <script src="js/hero3d.js?v=2026-11-26v" defer></script>
 </head>
@@ -72,6 +73,7 @@
           <li><a href="#trends">Trends</a></li>
           <li><a href="#research">Research</a></li>
           <li><a href="#origin">Origin</a></li>
+          <li><a href="#incidents">Failures</a></li>
           <li><a href="#findings">Findings</a></li>
           <li><a href="#data">Data</a></li>
         </ul>
@@ -561,6 +563,96 @@
       </div>
     </section>
 
+    <section id="incidents" class="section charts-section">
+      <div class="container">
+        <header class="section-header">
+          <h2 class="reveal">When AI devices fail</h2>
+          <p class="section-subtitle reveal">Recalls and adverse-event reports of the FDA-authorized AI devices</p>
+          <p class="lead reveal">
+            When an authorized device turns out to be faulty, its company has to correct it or withdraw it, and the
+            FDA records a recall. Each recall lists the authorization numbers of the products it covers, which lets
+            us link it exactly to the AI devices on the list.
+          </p>
+        </header>
+
+        <ul class="stats" aria-label="Key figures on recalls">
+          <li class="stat stat-1 reveal">
+            <span class="stat-value" data-count="112">112</span>
+            <span class="stat-label">AI devices recalled at least once, 7.3% of the list</span>
+          </li>
+          <li class="stat stat-2 reveal">
+            <span class="stat-value" data-count="41" data-suffix="%">41%</span>
+            <span class="stat-label">of the 160 recall events are caused by software</span>
+          </li>
+          <li class="stat stat-3 reveal">
+            <span class="stat-value" data-count="15.5" data-decimals="1">15.5</span>
+            <span class="stat-label">months: median time from authorization to the first recall</span>
+          </li>
+          <li class="stat stat-4 reveal">
+            <span class="stat-value" data-count="95" data-suffix="%">95%</span>
+            <span class="stat-label">of the adverse-event reports concern only five products</span>
+          </li>
+        </ul>
+
+        <!-- Comparison: recall rate by what the AI produces -->
+        <figure class="chart-block reveal" id="fig-recall-functions">
+          <div class="chart-text">
+            <h3>AI that acts is recalled far more often than AI that alerts</h3>
+            <p>
+              Devices that plan a treatment, control a machine or reconstruct images were recalled in 14% to 17% of
+              cases, against 2% for devices that detect or alert and 1.6% for those that write documentation. The gap
+              holds for software causes alone, the darker part of each bar: 8% to 11% against 1% or less. The more an
+              AI changes what clinicians see or do, the more often it has to be corrected.
+            </p>
+          </div>
+          <div class="chart-legend" id="legend-recall-functions"></div>
+          <div class="chart" id="chart-recall-functions" role="img" aria-label="Horizontal stacked bar chart of the share of AI devices recalled at least once, by what the AI produces: control or automation 16.7%, recommendation or planning 16.7%, image reconstruction 14.2%, classification 5%, segmentation 4.4%, measurement 4.1%, risk score 3.2%, detection 2%, documentation 1.6%."></div>
+          <figcaption>A device can have several outputs, so it can appear in several bars. Based on the 1,410 devices with one of these nine outputs in the annotations of Wang et al. (2026). Recalls are linked to the devices by their 510(k), De Novo or PMA number, and the 6 recalls dated before the device's own authorization, which concern an earlier version, are left out. Sources: openFDA device recall API (downloaded 15 December 2026), Wang et al. (2026), FDA AI-Enabled Medical Devices list (June 2026).</figcaption>
+        </figure>
+
+        <!-- Distribution: time from authorization to the first recall -->
+        <figure class="chart-block reveal" id="fig-recall-timing">
+          <div class="chart-text">
+            <h3>Half of the recalled devices are recalled within about 15 months</h3>
+            <p>
+              Each dot is one of the 112 recalled devices, placed by the time between its authorization and its
+              first recall. 41% were recalled within a year and 68% within two years. For many AI tools, problems
+              show up soon after they reach hospitals, once the tool meets real patients and real equipment.
+            </p>
+          </div>
+          <div class="chart-legend" id="legend-recall-timing"></div>
+          <div class="chart" id="chart-recall-timing" role="img" aria-label="Dot plot of the 112 recalled AI devices by months between authorization and first recall: median 15.5 months, 41% within a year, 68% within two years, 4 devices after more than six years."></div>
+          <figcaption>Only the first recall of each device is shown. Devices authorized recently have had less time to be recalled, so this chart describes the recalls that happened, not the risk of each device. Source: openFDA device recall API (downloaded 15 December 2026), FDA AI-Enabled Medical Devices list (June 2026).</figcaption>
+        </figure>
+
+        <!-- Time + composition: recall events per year by cause -->
+        <figure class="chart-block reveal" id="fig-recall-years">
+          <div class="chart-text">
+            <h3>Software is the first known cause of AI device recalls</h3>
+            <p>
+              Recalls grow with the number of devices on the market, between 1.3 and 4.2 recall events a year for
+              every 100 AI devices authorized by then. Software causes 41% of the 160 events, more than device design
+              or manufacturing. Many recent recalls are still under investigation by the company, so the share of
+              software may still rise.
+            </p>
+          </div>
+          <div class="chart-legend" id="legend-recall-years"></div>
+          <div class="chart" id="chart-recall-years" role="img" aria-label="Stacked bar chart of recall events of AI devices per year by cause, 2016 to 2026, rising from 2 in 2016 to 31 in 2025, with software the largest known cause."></div>
+          <figcaption>One recall event can cover several products. Causes follow the FDA root-cause field: “Not yet determined” groups recalls still under investigation by the company. 2026 covers recalls initiated up to early December, and the 12 events before 2016 are not shown. Source: openFDA device recall API (downloaded 15 December 2026).</figcaption>
+        </figure>
+
+        <div class="definition reveal">
+          <p>
+            <strong>What adverse-event reports can and cannot say.</strong> The FDA database of adverse events (MAUDE)
+            holds 35,108 reports for 79 products whose name and manufacturer match an AI device, including 2,094
+            injuries and 34 deaths. But 95% of these reports concern five products that combine AI with hardware, such
+            as Medtronic's implantable cardiac monitors, and MAUDE does not record whether the AI itself was involved.
+            We therefore use recalls, linked exactly to each device, as our measure of failure.
+          </p>
+        </div>
+      </div>
+    </section>
+
     <section id="findings" class="section section-tint">
       <div class="container">
         <h2 class="reveal">What we found</h2>
@@ -603,11 +695,12 @@
           </li>
           <li class="finding reveal">
             <span class="q-num">Q4</span>
-            <h3>Failures remain hard to see</h3>
+            <h3>One AI device in fourteen has been recalled</h3>
             <p>
-              Public registries were not designed for software. The FDA adverse-event database (MAUDE) does not
-              record whether a device uses AI, so AI failures are likely under-reported. Our next step is to match
-              the FDA recalls and adverse-event reports with the list of AI devices.
+              112 devices were recalled at least once, half of them within about 15 months of their authorization,
+              and software is the first known cause. Tools that plan treatments, control machines or reconstruct
+              images are recalled up to ten times more often than those that only detect or document. Adverse-event
+              reports tell us little more, as they do not record whether the AI was involved.
             </p>
           </li>
         </ol>
@@ -648,28 +741,34 @@
                 <td data-label="Status"><span class="status status-used">Used</span></td>
               </tr>
               <tr>
-                <td data-label="Dataset"><a href="https://open.fda.gov/apis/device">openFDA: device recalls &amp; MAUDE</a></td>
-                <td data-label="What it contributes">Recalls and adverse-event reports for AI devices</td>
+                <td data-label="Dataset"><a href="https://open.fda.gov/apis/device/recall">openFDA: device recalls</a></td>
+                <td data-label="What it contributes">377 recalled products linked to 112 AI devices by authorization number, with date, cause and status (downloaded 15 December 2026)</td>
                 <td data-label="Questions"><span class="tag">Q4</span></td>
-                <td data-label="Status"><span class="status status-planned">Planned</span></td>
+                <td data-label="Status"><span class="status status-used">Used</span></td>
               </tr>
               <tr>
-                <td data-label="Dataset"><a href="https://incidentdatabase.ai">AI Incident Database</a></td>
-                <td data-label="What it contributes">Documented AI failures, filterable for healthcare</td>
+                <td data-label="Dataset"><a href="https://open.fda.gov/apis/device/event">openFDA: adverse events (MAUDE)</a></td>
+                <td data-label="What it contributes">Adverse-event reports matched to the AI devices by brand name and manufacturer, used as context only (downloaded 15 December 2026)</td>
                 <td data-label="Questions"><span class="tag">Q4</span></td>
-                <td data-label="Status"><span class="status status-planned">Planned</span></td>
+                <td data-label="Status"><span class="status status-used">Used</span></td>
+              </tr>
+              <tr>
+                <td data-label="Dataset"><a href="https://data.worldbank.org/indicator/SP.POP.TOTL">World Bank: population</a></td>
+                <td data-label="What it contributes">Population of each country in 2025, for the rates per million inhabitants of the world map</td>
+                <td data-label="Questions"><span class="tag">Q1</span> <span class="tag">Q3</span></td>
+                <td data-label="Status"><span class="status status-used">Used</span></td>
               </tr>
             </tbody>
           </table>
         </div>
-        <p class="data-note reveal">“Used” sources feed the charts above. “Planned” sources will be added in the next steps, mainly to answer Q4.</p>
+        <p class="data-note reveal">Every source above feeds the charts of the website. The raw snapshots and the scripts that download and prepare them are in the GitHub repository.</p>
 
         <h3 class="subhead reveal">Known limits</h3>
         <div class="limits-grid">
           <div class="limit reveal"><h4>US-only list</h4><p>Updated retroactively, so yearly counts differ between sources.</p></div>
           <div class="limit reveal"><h4>No EU equivalent</h4><p>EUDAMED, the European database, is still incomplete: Europe only appears through companies that file with the FDA.</p></div>
           <div class="limit reveal"><h4>Authorized ≠ used</h4><p>No data on real hospital use: we say “authorized”, not “adopted”.</p></div>
-          <div class="limit reveal"><h4>Under-reported failures</h4><p>MAUDE misses AI-specific errors: we plan to cross-check it with recalls and incident reports.</p></div>
+          <div class="limit reveal"><h4>Under-reported failures</h4><p>MAUDE does not say whether the AI was involved: we measure failures with recalls instead.</p></div>
         </div>
 
         <h3 class="subhead reveal">Glossary</h3>

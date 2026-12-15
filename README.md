@@ -34,6 +34,7 @@ The website compares the 1,524 AI-enabled medical devices on the FDA list across
 | **96%** | Almost every device is cleared through the 510(k) pathway, the shortest route, by equivalence with an existing device. |
 | **36%** | Of the AI trials started between 2019 and 2022, more than one in three now has an unknown status. |
 | **1,454 vs 79** | China takes part in the most AI clinical trials, but its companies hold only 79 FDA authorizations, against 713 for American ones. |
+| **7.3%** | 112 AI devices have been recalled at least once, half of them within about 15 months, and software is the first known cause. |
 
 ## Research questions
 
@@ -68,6 +69,7 @@ The website compares the 1,524 AI-enabled medical devices on the FDA list across
 | **When AI arrived, and how it is spread** | Five time and distribution charts |
 | **From papers to patients** | Five charts comparing research, clinical trials and authorizations (Q3) |
 | **Where the devices come from** | Two charts on the applicant country of each device, and a world map comparing authorized devices with AI clinical trials |
+| **When AI devices fail** | Key figures and three charts on the recalls of AI devices, and what adverse-event reports can and cannot say (Q4) |
 | **What we found** | Answers to the main question and to Q1 to Q4 |
 | **Data at hand** | Datasets, known limits and glossary |
 
@@ -98,6 +100,9 @@ Every chart is drawn with D3.js, animates when it scrolls into view, shows a too
 | More than half of the AI devices authorized by the FDA come from abroad | Horizontal bar chart | Devices per country of the applicant, with the main companies on hover | Q1, Q2 |
 | Until 2015 almost every AI device was American, but in 2025, 58% came from abroad | 100% stacked bar chart | Region of the applicant (United States, Europe, Israel, Asia, other) by decision year | Q1, Q2 |
 | China runs the most AI trials, but the United States obtains the most authorizations | Choropleth world map (Equal Earth projection) | Devices by applicant country, trials by site country, per million inhabitants, or the gap between the two, with a time slider and a full-screen explorer | Q1, Q3 |
+| AI that acts is recalled far more often than AI that alerts | Horizontal stacked bar chart | Share of devices recalled at least once by what the AI produces, split between software and other causes | Q4 |
+| Half of the recalled devices are recalled within about 15 months | Dot plot (beeswarm) | Time from authorization to the first recall, one dot per recalled device | Q4 |
+| Software is the first known cause of AI device recalls | Stacked bar chart | Recall events per year by root cause, 2016 to 2026 | Q4 |
 
 ## Data
 
@@ -107,11 +112,11 @@ Every chart is drawn with D3.js, animates when it scrolls into view, shows a too
 | [openFDA: 510(k) API](https://open.fda.gov/apis/device/510k) | Applicant country and city of each device, joined by submission number (510(k), De Novo and PMA, downloaded 8 December 2026) | Q1, Q2 | Used |
 | [ClinicalTrials.gov: API v2](https://clinicaltrials.gov/data-api/api) | 7,001 AI, machine-learning and deep-learning trials with start date, status, design and enrollment (downloaded 30 November 2026) | Q3 | Used |
 | [PubMed: E-utilities](https://www.ncbi.nlm.nih.gov/books/NBK25501/) | Number of publications under the MeSH term “Artificial Intelligence” per year, overall and for three specialties | Q3 | Used |
-| [openFDA: device recalls and MAUDE](https://open.fda.gov/apis/device) | Recalls and adverse-event reports for AI devices | Q4 | Planned |
-| [AI Incident Database](https://incidentdatabase.ai) | Documented AI failures, filterable for healthcare | Q4 | Planned |
+| [openFDA: device recalls](https://open.fda.gov/apis/device/recall) | 377 recalled products linked to 112 AI devices by authorization number, with date, cause and status (downloaded 15 December 2026) | Q4 | Used |
+| [openFDA: adverse events (MAUDE)](https://open.fda.gov/apis/device/event) | Adverse-event reports matched to the AI devices by brand name and manufacturer, used as context only (downloaded 15 December 2026) | Q4 | Used |
 
 <p align="justify">
-“Used” sources feed the charts. “Planned” sources are not downloaded yet and will be added in the next steps, mainly to answer Q4.
+Every source above feeds the charts of the website.
 </p>
 
 <p align="justify">
@@ -133,7 +138,7 @@ Rates per million inhabitants use the 2025 population of the <a href="https://da
 - Europe has no complete public equivalent yet, as EUDAMED is still incomplete.
 - The country of a device is the one of the applicant's address in the FDA submission, which can be a local subsidiary rather than the headquarters.
 - An authorization does not tell us whether a device is actually used in hospitals.
-- MAUDE under-reports AI-specific failures, so we plan to cross-check it with recalls and incident reports.
+- MAUDE does not record whether the AI was involved in a report, and 95% of the reports matched to AI devices concern five products, so failures are measured with recalls, which are linked exactly to each device.
 
 ## Built with
 
@@ -158,12 +163,14 @@ ai-impact-on-medicine/
 ├── js/research.js              D3 charts of the "From papers to patients" section
 ├── js/origin.js                D3 charts of the "Where the devices come from" section
 ├── js/map.js                   D3 world map (Equal Earth) of the same section
+├── js/incidents.js             D3 charts of the "When AI devices fail" section
 ├── js/vendor/topojson-client.min.js  Decoder for the TopoJSON borders
 ├── js/hero3d.js                three.js sphere of the homepage
 ├── assets/polygon-logo.svg     Animated Polygon logo
 ├── scripts/fetch_q3_data.py    Downloads the ClinicalTrials.gov and PubMed data
 ├── scripts/fetch_origin_data.py  Downloads the applicant country of each device (openFDA)
 ├── scripts/fetch_population.py   Downloads the population of each country (World Bank)
+├── scripts/fetch_q4_data.py    Downloads the recalls and adverse-event reports of the AI devices (openFDA)
 ├── scripts/prepare_data.py     Turns the raw data into the chart data
 └── data/
     ├── raw/fda_ai_devices_2026-06-29.csv   Raw FDA list (1,524 devices)
@@ -172,6 +179,8 @@ ai-impact-on-medicine/
     ├── raw/fda_ai_origin_<date>.csv        Applicant country of each device (openFDA)
     ├── raw/country_lookup.csv              ISO codes, map ids and ClinicalTrials.gov names of each country
     ├── raw/population_<year>.csv           Population of each country (World Bank, Taiwan MOI)
+    ├── raw/fda_ai_recalls_<date>.csv       Recalled products linked to the AI devices (openFDA)
+    ├── raw/fda_ai_maude_<date>.csv         Adverse-event reports per AI device (openFDA MAUDE)
     ├── world-110m.js                      World borders (Natural Earth 1:110m, TopoJSON)
     └── chart-data.js                      Chart data generated by the Python script
 ```
@@ -193,6 +202,7 @@ pip install -r requirements.txt
 python scripts/fetch_q3_data.py      # optional: download a new ClinicalTrials.gov and PubMed snapshot
 python scripts/fetch_origin_data.py  # optional: download a new openFDA snapshot of applicant countries
 python scripts/fetch_population.py   # optional: download the latest World Bank population
+python scripts/fetch_q4_data.py      # optional: download new recalls and adverse events (needs a free openFDA key)
 python scripts/prepare_data.py
 ```
 
