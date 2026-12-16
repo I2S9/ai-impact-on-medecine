@@ -2061,7 +2061,7 @@ html.map-modal-open body {
 
 /* How we used AI */
 .ai-text {
-  max-width: 52rem;
+  max-width: none;
 }
 
 .ai-text p {
