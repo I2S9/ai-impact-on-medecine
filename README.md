@@ -59,7 +59,7 @@ The website compares the 1,524 AI-enabled medical devices on the FDA list across
 ## Website structure
 
 <p align="justify">
-The website follows the four supporting questions. Each chart section opens with the question it answers, and keeps only the charts that answer it best. The other charts stay available in a collapsible “More charts” panel at the end of the page.
+The website follows the four supporting questions, one chart section for each, and keeps only the charts that answer them best. The other charts stay available in a collapsible “More charts” panel at the end of the page.
 </p>
 
 | Section | Content |
@@ -69,12 +69,13 @@ The website follows the four supporting questions. Each chart section opens with
 | **Behind the hype** | Key figures, definition of the FDA and sources |
 | **Our questions** | Main question and the four supporting questions |
 | **Who we are telling this story to** | Intended audience |
-| **Q1 · How fast AI is arriving** | Two charts on the growth of authorizations |
-| **Q2 · Why radiology dominates** | Three charts on specialties and on what the devices produce |
-| **Q3 · From papers to patients** | Four charts comparing research, clinical trials and authorizations |
+| **How fast AI is arriving** (Q1) | Two charts on the growth of authorizations |
+| **Why radiology dominates** (Q2) | Three charts on specialties and on what the devices produce |
+| **From papers to patients** (Q3) | Four charts comparing research, clinical trials and authorizations |
 | **Where the devices come from** | The world map comparing authorized devices with AI clinical trials, and the origin of the devices over time |
-| **Q4 · When AI devices fail** | Key figures and two charts on the recalls of AI devices, and what adverse-event reports can and cannot say |
+| **When AI devices fail** (Q4) | Key figures and two charts on the recalls of AI devices, and what adverse-event reports can and cannot say |
 | **What we found** | Answers to the main question and to Q1 to Q4 |
+| **How we used AI** | How Claude helped with the animations and interactions, and how we checked its work |
 | **Data at hand** | Datasets, known limits and glossary |
 | **More charts** | Nine further charts, in a collapsible panel |
 

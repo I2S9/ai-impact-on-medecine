@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=2026-12-16a">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-16c">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js" defer></script>
   <script src="data/chart-data.js?v=2026-12-15h" defer></script>
   <script src="js/main.js?v=2026-11-26v" defer></script>
@@ -73,6 +73,7 @@
           <li><a href="#origin">Map</a></li>
           <li><a href="#incidents">Failures</a></li>
           <li><a href="#findings">Findings</a></li>
+          <li><a href="#ai">AI</a></li>
           <li><a href="#data">Data</a></li>
         </ul>
       </div>
@@ -214,7 +215,6 @@
     <section id="growth" class="section charts-section">
       <div class="container">
         <header class="section-header">
-          <p class="section-question reveal"><span class="q-num">Q1</span>How has the number of authorized AI medical devices evolved?</p>
           <h2 class="reveal">How fast AI is arriving</h2>
           <p class="section-subtitle reveal">1,524 FDA authorizations of AI-enabled devices, year by year</p>
           <p class="lead reveal">
@@ -264,7 +264,6 @@
     <section id="radiology" class="section charts-section">
       <div class="container">
         <header class="section-header">
-          <p class="section-question reveal"><span class="q-num">Q2</span>Why does radiology dominate?</p>
           <h2 class="reveal">Why radiology dominates</h2>
           <p class="section-subtitle reveal">Specialties and outputs of the authorized devices</p>
           <p class="lead reveal">
@@ -320,7 +319,6 @@
     <section id="research" class="section charts-section">
       <div class="container">
         <header class="section-header">
-          <p class="section-question reveal"><span class="q-num">Q3</span>How large is the gap between published research, clinical trials and authorized products?</p>
           <h2 class="reveal">From papers to patients</h2>
           <p class="section-subtitle reveal">AI research, clinical trials and FDA authorizations compared over time</p>
           <p class="lead reveal">
@@ -391,7 +389,6 @@
     <section id="origin" class="section charts-section">
       <div class="container">
         <header class="section-header">
-          <p class="section-question reveal"><span class="q-num">Q1 · Q3</span>Where in the world is medical AI tested, and where is it authorized?</p>
           <h2 class="reveal">Where the devices come from</h2>
           <p class="section-subtitle reveal">The country of the companies that obtained an FDA authorization, and of the trials behind them</p>
           <p class="lead reveal">
@@ -456,7 +453,6 @@
     <section id="incidents" class="section charts-section">
       <div class="container">
         <header class="section-header">
-          <p class="section-question reveal"><span class="q-num">Q4</span>Which incidents or failures have been recorded?</p>
           <h2 class="reveal">When AI devices fail</h2>
           <p class="section-subtitle reveal">Recalls and adverse-event reports of the FDA-authorized AI devices</p>
           <p class="lead reveal">
@@ -579,6 +575,39 @@
             </p>
           </li>
         </ol>
+      </div>
+    </section>
+
+    <section id="ai" class="section">
+      <div class="container">
+        <h2 class="reveal">How we used AI</h2>
+        <div class="ai-text reveal">
+          <p>
+            This project is about AI in medicine, and we used AI to build it. Our group had more experience in data
+            analysis than in web animation, so we chose to spend our own time on what mattered most for the project:
+            finding the topic, choosing relevant datasets, analysing them and deciding what each chart should show.
+          </p>
+          <p>
+            We used Claude, an AI assistant made by Anthropic, mainly where we had less experience: the animations
+            and interactions that make the site easier to explore. It helped us build the 3D sphere of the home page
+            with <a href="https://threejs.org">three.js</a>, the animated charts and transitions with
+            <a href="https://d3js.org">D3.js</a>, such as the radial chart “Every dot is one authorized device”, and
+            the full-screen explorer of the world map. Claude followed the data visualization skill provided by
+            Anthropic, a written guide that sets a method: choose the form of a chart before its colours, check every
+            palette for colour-blind readers, and give each chart one clear message.
+          </p>
+          <p>
+            Claude also helped us write and debug parts of our data scripts and texts. The topic, the questions,
+            the datasets, the analyses and the conclusions are ours, and we checked every figure against the raw
+            data. This caught real mistakes, such as an openFDA query that silently returned no recall at all.
+          </p>
+          <p class="ai-note">
+            The radial chart is inspired by the “year clock” of
+            <a href="https://truth-and-beauty.net/projects/the-rhythm-of-food">The Rhythm of Food</a> by Moritz
+            Stefaner (Truth &amp; Beauty, with Google News Lab), and coloured by year following the advice of our
+            professor.
+          </p>
+        </div>
       </div>
     </section>
 
