@@ -125,6 +125,8 @@
     // straight away if it has already been scrolled past (fast scroll, anchor).
     function check() {
       if (drawn) return;
+      // Hidden (inside the closed "More charts" panel): wait until it is shown
+      if (!el.clientWidth) return;
       var rect = el.getBoundingClientRect();
       if (rect.bottom < 0) {
         render(false);
@@ -153,6 +155,8 @@
     }, 500);
 
     document.addEventListener("scroll", onScroll, { passive: true, capture: true });
+    // Opening a <details> panel does not scroll: check right away
+    document.addEventListener("toggle", check, true);
     window.addEventListener("load", check);
     check();
 

@@ -58,6 +58,10 @@ The website compares the 1,524 AI-enabled medical devices on the FDA list across
 
 ## Website structure
 
+<p align="justify">
+The website follows the four supporting questions. Each chart section opens with the question it answers, and keeps only the charts that answer it best. The other charts stay available in a collapsible “More charts” panel at the end of the page.
+</p>
+
 | Section | Content |
 | --- | --- |
 | **Home** | Title, subtitle and a 3D sphere (three.js) with one point per authorized device, coloured by specialty |
@@ -65,13 +69,14 @@ The website compares the 1,524 AI-enabled medical devices on the FDA list across
 | **Behind the hype** | Key figures, definition of the FDA and sources |
 | **Our questions** | Main question and the four supporting questions |
 | **Who we are telling this story to** | Intended audience |
-| **Comparing where AI is authorized** | Six interactive charts (see below) |
-| **When AI arrived, and how it is spread** | Five time and distribution charts |
-| **From papers to patients** | Five charts comparing research, clinical trials and authorizations (Q3) |
-| **Where the devices come from** | Two charts on the applicant country of each device, and a world map comparing authorized devices with AI clinical trials |
-| **When AI devices fail** | Key figures and three charts on the recalls of AI devices, and what adverse-event reports can and cannot say (Q4) |
+| **Q1 · How fast AI is arriving** | Two charts on the growth of authorizations |
+| **Q2 · Why radiology dominates** | Three charts on specialties and on what the devices produce |
+| **Q3 · From papers to patients** | Four charts comparing research, clinical trials and authorizations |
+| **Where the devices come from** | The world map comparing authorized devices with AI clinical trials, and the origin of the devices over time |
+| **Q4 · When AI devices fail** | Key figures and two charts on the recalls of AI devices, and what adverse-event reports can and cannot say |
 | **What we found** | Answers to the main question and to Q1 to Q4 |
 | **Data at hand** | Datasets, known limits and glossary |
+| **More charts** | Nine further charts, in a collapsible panel |
 
 ## Charts
 
@@ -79,29 +84,36 @@ The website compares the 1,524 AI-enabled medical devices on the FDA list across
 Every chart is drawn with D3.js, animates when it scrolls into view, shows a tooltip on hover and includes a data table for accessibility (“Show the data”).
 </p>
 
+### Main story
+
 | Chart | Type | What it shows | Question |
 | --- | --- | --- | :---: |
 | Every dot is one authorized device | Radial dot chart (extra), after The Rhythm of Food by Moritz Stefaner | One dot per device, by year and day of decision, coloured by year, with filters by specialty | Q1, Q2 |
 | Authorizations have almost tripled since 2020 | Bar chart | Number of authorizations per year, from 2012 to 2026 | Q1 |
-| Radiology grows faster than everything else combined | Grouped bar chart | Top five specialties in 2023, 2024 and 2025 | Q1, Q2 |
-| A decade of AI, specialty by specialty | Heatmap | Authorizations by specialty and year, 2016 to 2026 | Q1, Q2 |
-| Almost every device takes the shortest route | 100% stacked bar chart | Share of the 510(k), De Novo and PMA pathways by specialty | Q3 |
 | Out of 100 AI devices, 76 are in radiology | Waffle chart | Distribution of 100 devices across specialties | Q2 |
-| Radiology took off first and never slowed down | Line chart | Cumulative authorizations per group, quarter by quarter | Q1, Q2 |
-| AI mostly outlines and measures, but rarely gives a diagnosis | Small multiple line charts | What devices produce, year by year | Q1 |
-| Most companies have a single AI device, but a few giants have dozens | Box plot and jitter | AI devices per company, by specialty group | Q2 |
-| The most demanding pathway belongs to the past | Jitter and box plot | Decision dates within each regulatory pathway | Q3 |
-| Each specialty has its own wave | Ridgeline (extra) | Distribution of decision dates per specialty | Q1, Q2 |
+| A decade of AI, specialty by specialty | Heatmap | Authorizations by specialty and year, 2016 to 2026 | Q1, Q2 |
+| AI mostly outlines and measures, but rarely gives a diagnosis | Small multiple line charts | What devices produce, year by year | Q2 |
 | Trials and authorizations grow more than twice as fast as research | Indexed line chart (log scale) | Publications, trials and authorizations per year, 2016 = ×1 | Q1, Q3 |
 | Neurology publishes 313 AI papers for every authorized device | Line chart | Cumulative publications per authorized device, by specialty | Q3 |
 | One AI trial in three goes silent | 100% stacked bar chart | Status of AI trials by start year | Q3 |
 | A typical AI trial tests its tool on about a hundred people | Box plot and jitter | Participants enrolled, by trial design | Q3 |
-| More trials, less uncertainty | Dot and confidence-interval chart | Median size of randomized trials per year, with bootstrap 95% intervals | Q3 |
-| More than half of the AI devices authorized by the FDA come from abroad | Horizontal bar chart | Devices per country of the applicant, with the main companies on hover | Q1, Q2 |
-| Until 2015 almost every AI device was American, but in 2025, 58% came from abroad | 100% stacked bar chart | Region of the applicant (United States, Europe, Israel, Asia, other) by decision year | Q1, Q2 |
 | China runs the most AI trials, but the United States obtains the most authorizations | Choropleth world map (Equal Earth projection) | Devices by applicant country, trials by site country, per million inhabitants, or the gap between the two, with a time slider and a full-screen explorer | Q1, Q3 |
+| Until 2015 almost every AI device was American, but in 2025, 58% came from abroad | 100% stacked bar chart | Region of the applicant (United States, Europe, Israel, Asia, other) by decision year | Q1 |
 | AI that acts is recalled far more often than AI that alerts | Horizontal stacked bar chart | Share of devices recalled at least once by what the AI produces, split between software and other causes | Q4 |
 | Half of the recalled devices are recalled within about 15 months | Dot plot (beeswarm) | Time from authorization to the first recall, one dot per recalled device | Q4 |
+
+### More charts
+
+| Chart | Type | What it shows | Question |
+| --- | --- | --- | :---: |
+| Radiology grows faster than everything else combined | Grouped bar chart | Top five specialties in 2023, 2024 and 2025 | Q1, Q2 |
+| Almost every device takes the shortest route | 100% stacked bar chart | Share of the 510(k), De Novo and PMA pathways by specialty | Q2, Q3 |
+| Radiology took off first and never slowed down | Line chart | Cumulative authorizations per group, quarter by quarter | Q1, Q2 |
+| Each specialty has its own wave | Ridgeline (extra) | Distribution of decision dates per specialty | Q1, Q2 |
+| Most companies have a single AI device, but a few giants have dozens | Box plot and jitter | AI devices per company, by specialty group | Q2 |
+| The most demanding pathway belongs to the past | Jitter and box plot | Decision dates within each regulatory pathway | Q3 |
+| More than half of the AI devices authorized by the FDA come from abroad | Horizontal bar chart | Devices per country of the applicant, with the main companies on hover | Q1 |
+| More trials, less uncertainty | Dot and confidence-interval chart | Median size of randomized trials per year, with bootstrap 95% intervals | Q3 |
 | Software is the first known cause of AI device recalls | Stacked bar chart | Recall events per year by root cause, 2016 to 2026 | Q4 |
 
 ## Data

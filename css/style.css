@@ -2014,3 +2014,69 @@ html.map-modal-open body {
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
+
+/* Research question answered by a chart section */
+.section-question {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 0 0 1rem;
+  color: var(--blue);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.section-question .q-num {
+  flex: none;
+  width: auto;
+  min-width: 2.4rem;
+  height: 2.4rem;
+  padding: 0 0.75rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+
+/* "More charts" panel */
+.more-charts > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.85rem 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--navy);
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+  transition: border-color 0.3s var(--ease), background 0.3s var(--ease);
+}
+
+.more-charts > summary::-webkit-details-marker {
+  display: none;
+}
+
+.more-charts > summary::after {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.3s var(--ease);
+}
+
+.more-charts[open] > summary::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+
+.more-charts > summary:hover,
+.more-charts > summary:focus-visible {
+  border-color: var(--blue);
+  background: #f2f8fe;
+}
+
+.more-charts[open] > summary {
+  margin-bottom: 2.5rem;
+}

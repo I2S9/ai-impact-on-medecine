@@ -15,11 +15,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=2026-12-15h">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-16a">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js" defer></script>
   <script src="data/chart-data.js?v=2026-12-15h" defer></script>
   <script src="js/main.js?v=2026-11-26v" defer></script>
-  <script src="js/charts.js?v=2026-12-15b" defer></script>
+  <script src="js/charts.js?v=2026-12-16a" defer></script>
   <script src="js/research.js?v=2026-11-30a" defer></script>
   <script src="js/origin.js?v=2026-12-08a" defer></script>
   <script src="js/vendor/topojson-client.min.js" defer></script>
@@ -65,14 +65,12 @@
           <span class="nav-toggle-bar"></span>
         </button>
         <ul id="nav-menu" class="nav-menu">
-          <li><a href="#inspiration">Inspiration</a></li>
           <li><a href="#project">Project</a></li>
           <li><a href="#questions">Questions</a></li>
-          <li><a href="#audience">Audience</a></li>
-          <li><a href="#charts">Charts</a></li>
-          <li><a href="#trends">Trends</a></li>
+          <li><a href="#growth">Growth</a></li>
+          <li><a href="#radiology">Radiology</a></li>
           <li><a href="#research">Research</a></li>
-          <li><a href="#origin">Origin</a></li>
+          <li><a href="#origin">Map</a></li>
           <li><a href="#incidents">Failures</a></li>
           <li><a href="#findings">Findings</a></li>
           <li><a href="#data">Data</a></li>
@@ -213,15 +211,15 @@
       </div>
     </section>
 
-    <section id="charts" class="section charts-section">
+    <section id="growth" class="section charts-section">
       <div class="container">
         <header class="section-header">
-          <h2 class="reveal">Comparing where AI is authorized</h2>
-          <p class="section-subtitle reveal">1,524 FDA authorizations, compared across years, specialties and regulatory pathways</p>
+          <p class="section-question reveal"><span class="q-num">Q1</span>How has the number of authorized AI medical devices evolved?</p>
+          <h2 class="reveal">How fast AI is arriving</h2>
+          <p class="section-subtitle reveal">1,524 FDA authorizations of AI-enabled devices, year by year</p>
           <p class="lead reveal">
-            Each AI-enabled medical device on the FDA list has a decision date, a medical specialty and a
-            regulatory pathway. Comparing these three variables shows how fast AI is arriving at the doctor's,
-            and how unevenly it is spread across medicine.
+            Every AI-enabled medical device on the FDA list has a decision date. Placing the devices in time shows
+            how fast AI is arriving at the doctor's: slowly for twenty years, then faster every year since 2016.
           </p>
         </header>
 
@@ -260,19 +258,34 @@
           <div class="chart" id="chart-bar" role="img" aria-label="Bar chart of AI-enabled devices authorized per year, from 5 in 2012 to 333 in 2025."></div>
           <figcaption>2026 covers January to March only. 21 devices authorized before 2012 are not shown. Source: FDA AI-Enabled Medical Devices list (June 2026).</figcaption>
         </figure>
+      </div>
+    </section>
 
-        <!-- Mandatory 2: grouped bar chart -->
-        <figure class="chart-block reveal" id="fig-grouped">
+    <section id="radiology" class="section charts-section">
+      <div class="container">
+        <header class="section-header">
+          <p class="section-question reveal"><span class="q-num">Q2</span>Why does radiology dominate?</p>
+          <h2 class="reveal">Why radiology dominates</h2>
+          <p class="section-subtitle reveal">Specialties and outputs of the authorized devices</p>
+          <p class="lead reveal">
+            Three AI devices out of four are in radiology. The charts below show how early radiology took the lead,
+            and what its devices actually do: mostly tasks on medical images, which are already digital and
+            standardized, and therefore the easiest data for AI to learn from.
+          </p>
+        </header>
+
+        <!-- Mandatory 5: waffle chart -->
+        <figure class="chart-block chart-split reveal" id="fig-waffle">
           <div class="chart-text">
-            <h3>Radiology grows faster than everything else combined</h3>
+            <h3>Out of 100 AI devices, 76 are in radiology</h3>
             <p>
-              Over the last three full years, radiology went from 178 to 254 authorizations a year. The next
-              four specialties together never pass 65.
+              One reason for this lead: radiology data is already digital. Scans are images that algorithms can
+              learn from. Hover a specialty to highlight its share.
             </p>
+            <ul class="waffle-legend" id="legend-waffle"></ul>
           </div>
-          <div class="chart-legend" id="legend-grouped"></div>
-          <div class="chart" id="chart-grouped" role="img" aria-label="Grouped bar chart of authorizations in 2023, 2024 and 2025 for the five largest specialties."></div>
-          <figcaption>The five specialties with the most AI devices overall. Source: FDA AI-Enabled Medical Devices list (June 2026).</figcaption>
+          <div class="chart chart-waffle" id="chart-waffle" role="img" aria-label="Waffle chart of 100 squares: 76 radiology, 10 cardiovascular, 5 neurology, 9 other specialties."></div>
+          <figcaption>Each square is 1% of the 1,524 devices. Source: FDA AI-Enabled Medical Devices list (June 2026).</figcaption>
         </figure>
 
         <!-- Mandatory 3: heatmap -->
@@ -288,62 +301,6 @@
           <figcaption>Colour uses a square-root scale so that small counts stay visible. 2026 covers January to March only. Source: FDA AI-Enabled Medical Devices list (June 2026).</figcaption>
         </figure>
 
-        <!-- Mandatory 4: 100% stacked bar chart -->
-        <figure class="chart-block reveal" id="fig-pathway">
-          <div class="chart-text">
-            <h3>Almost every device takes the shortest route</h3>
-            <p>
-              96% of AI devices were cleared through the 510(k) pathway, which only requires showing that a
-              device is substantially equivalent to one already on the market, usually without a new clinical trial.
-            </p>
-          </div>
-          <div class="chart-legend" id="legend-pathway"></div>
-          <div class="chart" id="chart-pathway" role="img" aria-label="100% stacked bar chart of regulatory pathways (510(k), De Novo, PMA) within each specialty."></div>
-          <figcaption>510(k): similarity to an existing device. De Novo: new low-to-moderate risk device. PMA: premarket approval, the strictest route. Source: FDA AI-Enabled Medical Devices list (June 2026).</figcaption>
-        </figure>
-
-        <!-- Mandatory 5: waffle chart -->
-        <figure class="chart-block chart-split reveal" id="fig-waffle">
-          <div class="chart-text">
-            <h3>Out of 100 AI devices, 76 are in radiology</h3>
-            <p>
-              One reason for this lead: radiology data is already digital. Scans are images that algorithms can
-              learn from. Hover a specialty to highlight its share.
-            </p>
-            <ul class="waffle-legend" id="legend-waffle"></ul>
-          </div>
-          <div class="chart chart-waffle" id="chart-waffle" role="img" aria-label="Waffle chart of 100 squares: 76 radiology, 10 cardiovascular, 5 neurology, 9 other specialties."></div>
-          <figcaption>Each square is 1% of the 1,524 devices. Source: FDA AI-Enabled Medical Devices list (June 2026).</figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section id="trends" class="section charts-section">
-      <div class="container">
-        <header class="section-header">
-          <h2 class="reveal">When AI arrived, and how it is spread</h2>
-          <p class="section-subtitle reveal">Time trends and distributions behind the 1,524 FDA authorizations</p>
-          <p class="lead reveal">
-            Counting devices per specialty tells us where AI is authorized. Looking at time and at distributions
-            tells us how it got there: how fast each field grew, what the devices actually do, who builds them and
-            which regulatory route they take.
-          </p>
-        </header>
-
-        <!-- Time 1: line chart -->
-        <figure class="chart-block reveal" id="fig-cumulative">
-          <div class="chart-text">
-            <h3>Radiology took off first and never slowed down</h3>
-            <p>
-              Counting every authorization since 2012, radiology reaches 1,164 devices by March 2026. Cardiovascular,
-              neurology and all other specialties together add up to 360. Hover over the chart to read the totals
-              at any point in time.
-            </p>
-          </div>
-          <div class="chart" id="chart-cumulative" role="img" aria-label="Line chart of cumulative AI device authorizations from 2012 to March 2026: radiology 1,164, cardiovascular 147, other specialties 143, neurology 70."></div>
-          <figcaption>Cumulative number of authorizations at the end of each quarter, including the devices authorized before 2012. Source: FDA AI-Enabled Medical Devices list (June 2026).</figcaption>
-        </figure>
-
         <!-- Time 2: small multiple line charts -->
         <figure class="chart-block reveal" id="fig-functions">
           <div class="chart-text">
@@ -357,56 +314,13 @@
           <div class="chart" id="chart-functions" role="img" aria-label="Six small line charts of device outputs per year from 2016 to 2025, where segmentation and measurement grow fastest and classification or diagnosis stays lowest."></div>
           <figcaption>Based on the 1,421 devices whose AI function is described in FDA documents, and a device can have several outputs. Source: Wang et al. (2026), clinical-function annotations v1.3.0.</figcaption>
         </figure>
-
-        <!-- Distribution 1: box plot and jitter -->
-        <figure class="chart-block reveal" id="fig-companies">
-          <div class="chart-text">
-            <h3>Most companies have a single AI device, but a few giants have dozens</h3>
-            <p>
-              Each dot is a company, placed by its number of AI devices in that specialty, and the box shows the middle
-              half of companies and the thick line the median. 338 of the 563 companies have only one device,
-              while imaging manufacturers such as GE HealthCare (107) and Siemens Healthineers (90) stretch
-              radiology far to the right.
-            </p>
-          </div>
-          <div class="chart" id="chart-companies" role="img" aria-label="Box plots with jittered dots of AI devices per company in each specialty group, on a log scale, with a median of one device everywhere and radiology reaching 107."></div>
-          <figcaption>Log scale. Subsidiaries of the largest manufacturers are merged under one name. Source: FDA AI-Enabled Medical Devices list (June 2026).</figcaption>
-        </figure>
-
-        <!-- Distribution 2: jitter and box plot over time -->
-        <figure class="chart-block reveal" id="fig-pathway-dates">
-          <div class="chart-text">
-            <h3>The most demanding pathway belongs to the past</h3>
-            <p>
-              Each dot is one device, placed at the date of its FDA decision. Half of the 510(k) clearances came
-              after September 2023. The 19 PMA approvals, the strictest route, are spread over three decades with a
-              median in 2016.
-            </p>
-          </div>
-          <div class="chart" id="chart-pathway-dates" role="img" aria-label="Jitter plot with box plots of decision dates for the 510(k), De Novo and PMA pathways from 1995 to 2026."></div>
-          <figcaption>Vertical position inside each row is random, to avoid overlaps. Source: FDA AI-Enabled Medical Devices list (June 2026).</figcaption>
-        </figure>
-
-        <!-- Extra: ridgeline -->
-        <figure class="chart-block reveal" id="fig-ridgeline">
-          <div class="chart-text">
-            <h3>Each specialty has its own wave</h3>
-            <p>
-              Each ridge shows when a specialty's devices were authorized, scaled to the same area so that small and
-              large specialties can be compared, and the vertical line marks the median. Half of the hematology devices
-              were already authorized by October 2020, while cardiovascular and radiology reached that point in 2022 and
-              2023, and neurology, anesthesiology and gastro-urology only in 2024.
-            </p>
-          </div>
-          <div class="chart" id="chart-ridgeline" role="img" aria-label="Ridgeline plot of decision dates for eight specialty groups, ordered by median date from hematology in 2020 to gastro-urology in 2024."></div>
-          <figcaption>Smoothed distributions (kernel density, bandwidth of about six months), ordered by median date. Source: FDA AI-Enabled Medical Devices list (June 2026).</figcaption>
-        </figure>
       </div>
     </section>
 
     <section id="research" class="section charts-section">
       <div class="container">
         <header class="section-header">
+          <p class="section-question reveal"><span class="q-num">Q3</span>How large is the gap between published research, clinical trials and authorized products?</p>
           <h2 class="reveal">From papers to patients</h2>
           <p class="section-subtitle reveal">AI research, clinical trials and FDA authorizations compared over time</p>
           <p class="lead reveal">
@@ -471,64 +385,22 @@
           <div class="chart" id="chart-enrollment" role="img" aria-label="Box plots with jittered dots of participants enrolled in AI clinical trials, on a log scale, by design: observational median 300, non-randomized median 115, randomized median 120."></div>
           <figcaption>Log scale. Only trials that report their actual enrollment (2,112 trials). Vertical position inside each row is random, to avoid overlaps. Source: ClinicalTrials.gov API v2.</figcaption>
         </figure>
-
-        <!-- Uncertainty: medians with confidence intervals -->
-        <figure class="chart-block reveal" id="fig-median-ci">
-          <div class="chart-text">
-            <h3>More trials, less uncertainty: randomized AI trials enrol about 150 people</h3>
-            <p>
-              The dot is the median size of the randomized AI trials started each year, and the bar its 95%
-              confidence interval. In 2018, with only 24 trials, the median could be anywhere between 60 and 219 participants, whereas in 2025, with 370 trials, it lies between 120 and 172. The estimates do not show
-              trials getting larger.
-            </p>
-          </div>
-          <div class="chart" id="chart-median-ci" role="img" aria-label="Dot and interval chart of the median number of participants in randomized AI trials by start year, 2018 to 2025, with 95% bootstrap confidence intervals that narrow as the number of trials grows."></div>
-          <figcaption>Intervals from 2,000 bootstrap resamples. Planned enrollment is used for trials that are still running, so recent years may change. Source: ClinicalTrials.gov API v2.</figcaption>
-        </figure>
       </div>
     </section>
 
     <section id="origin" class="section charts-section">
       <div class="container">
         <header class="section-header">
+          <p class="section-question reveal"><span class="q-num">Q1 · Q3</span>Where in the world is medical AI tested, and where is it authorized?</p>
           <h2 class="reveal">Where the devices come from</h2>
-          <p class="section-subtitle reveal">The country of the companies that obtained an FDA authorization</p>
+          <p class="section-subtitle reveal">The country of the companies that obtained an FDA authorization, and of the trials behind them</p>
           <p class="lead reveal">
             Every device on the list was authorized by the same agency, the US Food and Drug Administration, but
             not every device is American. Each FDA submission records the address of the company that filed it,
-            which tells us where the authorized AI comes from.
+            which tells us where the authorized AI comes from. The map compares it with the countries where AI is
+            tested in clinical trials.
           </p>
         </header>
-
-        <!-- Ranking: devices per country -->
-        <figure class="chart-block reveal" id="fig-origin-countries">
-          <div class="chart-text">
-            <h3>More than half of the AI devices authorized by the FDA come from abroad</h3>
-            <p>
-              Companies based in the United States filed 713 of the 1,521 devices with a known address (47%). The
-              other 53% come from 34 countries, led by Israel, where Aidoc alone has 34 devices, then France, China,
-              South Korea and Japan. Hover over a bar to see the companies behind each country.
-            </p>
-          </div>
-          <div class="chart-legend" id="legend-origin-countries"></div>
-          <div class="chart" id="chart-origin-countries" role="img" aria-label="Horizontal bar chart of FDA-authorized AI devices by country of the applicant: United States 713, Israel 121, France 91, China 79, South Korea 74, Japan 59, Canada 57, United Kingdom 49, then smaller countries."></div>
-          <figcaption>Country of the applicant's address in the FDA submission, which can be a local subsidiary rather than the headquarters (GE HealthCare, for example, also files from France, China and Japan). 3 PMA devices have no address and are left out. Sources: openFDA 510(k) and PMA APIs (downloaded 8 December 2026), FDA AI-Enabled Medical Devices list (June 2026).</figcaption>
-        </figure>
-
-        <!-- Time + composition: region of the applicant by year -->
-        <figure class="chart-block reveal" id="fig-origin-years">
-          <div class="chart-text">
-            <h3>Until 2015 almost every AI device was American, but in 2025, 58% came from abroad</h3>
-            <p>
-              Between 1995 and 2015, 40 of the 41 AI devices came from US companies. Since 2016, the rest of the
-              world has caught up: in 2025, European companies obtained 94 authorizations, 28% of the year's total,
-              and Asian companies 55.
-            </p>
-          </div>
-          <div class="chart-legend" id="legend-origin-years"></div>
-          <div class="chart" id="chart-origin-years" role="img" aria-label="100% stacked bar chart of FDA-authorized AI devices by region of the applicant and decision year, 2016 to 2026: the United States share falls from 61% in 2016 to 42% in 2025, while Europe rises to 28%."></div>
-          <figcaption>Europe includes the United Kingdom, Switzerland, Norway and Iceland, Asia excludes Israel (shown on its own), and “Other” groups Canada, Australia, New Zealand, Turkey and offshore registrations (Cayman Islands, British Virgin Islands). 2026 covers decisions up to 30 March. Sources: openFDA 510(k) and PMA APIs, FDA AI-Enabled Medical Devices list (June 2026).</figcaption>
-        </figure>
 
         <!-- Map: authorized devices vs AI trials, country by country -->
         <figure class="chart-block reveal" id="fig-world-map">
@@ -563,12 +435,28 @@
           <div class="chart chart-map" id="chart-world-map" role="img" aria-label="World map on an Equal Earth projection. Authorized AI devices by country of the applicant: United States 713, Israel 121, France 91, China 79. AI clinical trials by country of their sites: China 1,454, United States 1,279, Italy 397, France 371, Turkey 334. Per million inhabitants, devices: Israel 12, Sweden 2.4, Netherlands 2.3, United States 2.1, and trials: Hong Kong 14, Switzerland 12, Singapore 12, Taiwan 10. Share of AI trials compared with share of authorizations: Turkey and Egypt over 50 times more present in trials, China 4.4 times, Israel 8.6 times more present in authorizations, Japan 14 times, United States 2.3 times."></div>
           <figcaption>Equal Earth projection (Šavrič, Patterson and Jenny, 2018): it is equal-area, so every country keeps its true relative size and the coloured surfaces can be compared fairly, unlike Mercator, which inflates Europe and North America. Its rounded outline still looks familiar. Antarctica is left out. Devices: country of the applicant's address (1,521 devices). Trials: a trial counts once in each country where it has a site (6,280 trials have a known location, and the 721 without one are left out). Places too small for the map, such as Singapore or Hong Kong, are shown as dots. Rates per million inhabitants use the 2025 population (World Bank, or the Ministry of the Interior for Taiwan) and are not computed below 1 million people, where a single device or trial gives an extreme rate (hatched). Trials vs authorizations: ratio of the country's share of AI trials with a known location to its share of authorized devices, with 0.5 added to each count so that a country without any device keeps a finite ratio, computed only for countries with at least 20 devices and trials in all. Time slider: devices authorized and trials started up to the chosen year (devices up to 30 March 2026), while “All” also counts the 317 trials without a start date and those planned after 2026. Rates use the 2025 population for every year. Sources: openFDA 510(k) and PMA APIs (8 December 2026), FDA AI-Enabled Medical Devices list (June 2026), ClinicalTrials.gov API v2 (30 November 2026), with borders from Natural Earth (1:110m) via world-atlas.</figcaption>
         </figure>
+
+        <!-- Time + composition: region of the applicant by year -->
+        <figure class="chart-block reveal" id="fig-origin-years">
+          <div class="chart-text">
+            <h3>Until 2015 almost every AI device was American, but in 2025, 58% came from abroad</h3>
+            <p>
+              Between 1995 and 2015, 40 of the 41 AI devices came from US companies. Since 2016, the rest of the
+              world has caught up: in 2025, European companies obtained 94 authorizations, 28% of the year's total,
+              and Asian companies 55.
+            </p>
+          </div>
+          <div class="chart-legend" id="legend-origin-years"></div>
+          <div class="chart" id="chart-origin-years" role="img" aria-label="100% stacked bar chart of FDA-authorized AI devices by region of the applicant and decision year, 2016 to 2026: the United States share falls from 61% in 2016 to 42% in 2025, while Europe rises to 28%."></div>
+          <figcaption>Europe includes the United Kingdom, Switzerland, Norway and Iceland, Asia excludes Israel (shown on its own), and “Other” groups Canada, Australia, New Zealand, Turkey and offshore registrations (Cayman Islands, British Virgin Islands). 2026 covers decisions up to 30 March. Sources: openFDA 510(k) and PMA APIs, FDA AI-Enabled Medical Devices list (June 2026).</figcaption>
+        </figure>
       </div>
     </section>
 
     <section id="incidents" class="section charts-section">
       <div class="container">
         <header class="section-header">
+          <p class="section-question reveal"><span class="q-num">Q4</span>Which incidents or failures have been recorded?</p>
           <h2 class="reveal">When AI devices fail</h2>
           <p class="section-subtitle reveal">Recalls and adverse-event reports of the FDA-authorized AI devices</p>
           <p class="lead reveal">
@@ -626,22 +514,6 @@
           <div class="chart-legend" id="legend-recall-timing"></div>
           <div class="chart" id="chart-recall-timing" role="img" aria-label="Dot plot of the 112 recalled AI devices by months between authorization and first recall: median 15.5 months, 41% within a year, 68% within two years, 4 devices after more than six years."></div>
           <figcaption>Only the first recall of each device is shown. Devices authorized recently have had less time to be recalled, so this chart describes the recalls that happened, not the risk of each device. Source: openFDA device recall API (downloaded 15 December 2026), FDA AI-Enabled Medical Devices list (June 2026).</figcaption>
-        </figure>
-
-        <!-- Time + composition: recall events per year by cause -->
-        <figure class="chart-block reveal" id="fig-recall-years">
-          <div class="chart-text">
-            <h3>Software is the first known cause of AI device recalls</h3>
-            <p>
-              Recalls grow with the number of devices on the market, between 1.3 and 4.2 recall events a year for
-              every 100 AI devices authorized by then. Software causes 41% of the 160 events, more than device design
-              or manufacturing. Many recent recalls are still under investigation by the company, so the share of
-              software may still rise.
-            </p>
-          </div>
-          <div class="chart-legend" id="legend-recall-years"></div>
-          <div class="chart" id="chart-recall-years" role="img" aria-label="Stacked bar chart of recall events of AI devices per year by cause, 2016 to 2026, rising from 2 in 2016 to 31 in 2025, with software the largest known cause."></div>
-          <figcaption>One recall event can cover several products. Causes follow the FDA root-cause field: “Not yet determined” groups recalls still under investigation by the company. 2026 covers recalls initiated up to early December, and the 12 events before 2016 are not shown. Source: openFDA device recall API (downloaded 15 December 2026).</figcaption>
         </figure>
 
         <div class="definition reveal">
@@ -787,7 +659,157 @@
         </dl>
       </div>
     </section>
-  </main>
+
+    <section id="more-charts" class="section charts-section">
+      <div class="container">
+        <header class="section-header">
+          <h2 class="reveal">More charts</h2>
+          <p class="section-subtitle reveal">Other views of the same data</p>
+          <p class="lead reveal">
+            These charts look at the same data from other angles: specialties and pathways over time, the
+            companies behind the devices, the countries one by one, the uncertainty around the trials and the
+            causes of recalls year by year. They complete the main story and were built during the weekly
+            assignments of the course.
+          </p>
+        </header>
+
+        <details class="more-charts reveal">
+          <summary>Show the 9 other charts</summary>
+
+        <!-- Mandatory 2: grouped bar chart -->
+        <figure class="chart-block reveal" id="fig-grouped">
+          <div class="chart-text">
+            <h3>Radiology grows faster than everything else combined</h3>
+            <p>
+              Over the last three full years, radiology went from 178 to 254 authorizations a year. The next
+              four specialties together never pass 65.
+            </p>
+          </div>
+          <div class="chart-legend" id="legend-grouped"></div>
+          <div class="chart" id="chart-grouped" role="img" aria-label="Grouped bar chart of authorizations in 2023, 2024 and 2025 for the five largest specialties."></div>
+          <figcaption>The five specialties with the most AI devices overall. Source: FDA AI-Enabled Medical Devices list (June 2026).</figcaption>
+        </figure>
+
+        <!-- Mandatory 4: 100% stacked bar chart -->
+        <figure class="chart-block reveal" id="fig-pathway">
+          <div class="chart-text">
+            <h3>Almost every device takes the shortest route</h3>
+            <p>
+              96% of AI devices were cleared through the 510(k) pathway, which only requires showing that a
+              device is substantially equivalent to one already on the market, usually without a new clinical trial.
+            </p>
+          </div>
+          <div class="chart-legend" id="legend-pathway"></div>
+          <div class="chart" id="chart-pathway" role="img" aria-label="100% stacked bar chart of regulatory pathways (510(k), De Novo, PMA) within each specialty."></div>
+          <figcaption>510(k): similarity to an existing device. De Novo: new low-to-moderate risk device. PMA: premarket approval, the strictest route. Source: FDA AI-Enabled Medical Devices list (June 2026).</figcaption>
+        </figure>
+
+        <!-- Time 1: line chart -->
+        <figure class="chart-block reveal" id="fig-cumulative">
+          <div class="chart-text">
+            <h3>Radiology took off first and never slowed down</h3>
+            <p>
+              Counting every authorization since 2012, radiology reaches 1,164 devices by March 2026. Cardiovascular,
+              neurology and all other specialties together add up to 360. Hover over the chart to read the totals
+              at any point in time.
+            </p>
+          </div>
+          <div class="chart" id="chart-cumulative" role="img" aria-label="Line chart of cumulative AI device authorizations from 2012 to March 2026: radiology 1,164, cardiovascular 147, other specialties 143, neurology 70."></div>
+          <figcaption>Cumulative number of authorizations at the end of each quarter, including the devices authorized before 2012. Source: FDA AI-Enabled Medical Devices list (June 2026).</figcaption>
+        </figure>
+
+        <!-- Extra: ridgeline -->
+        <figure class="chart-block reveal" id="fig-ridgeline">
+          <div class="chart-text">
+            <h3>Each specialty has its own wave</h3>
+            <p>
+              Each ridge shows when a specialty's devices were authorized, scaled to the same area so that small and
+              large specialties can be compared, and the vertical line marks the median. Half of the hematology devices
+              were already authorized by October 2020, while cardiovascular and radiology reached that point in 2022 and
+              2023, and neurology, anesthesiology and gastro-urology only in 2024.
+            </p>
+          </div>
+          <div class="chart" id="chart-ridgeline" role="img" aria-label="Ridgeline plot of decision dates for eight specialty groups, ordered by median date from hematology in 2020 to gastro-urology in 2024."></div>
+          <figcaption>Smoothed distributions (kernel density, bandwidth of about six months), ordered by median date. Source: FDA AI-Enabled Medical Devices list (June 2026).</figcaption>
+        </figure>
+
+        <!-- Distribution 1: box plot and jitter -->
+        <figure class="chart-block reveal" id="fig-companies">
+          <div class="chart-text">
+            <h3>Most companies have a single AI device, but a few giants have dozens</h3>
+            <p>
+              Each dot is a company, placed by its number of AI devices in that specialty, and the box shows the middle
+              half of companies and the thick line the median. 338 of the 563 companies have only one device,
+              while imaging manufacturers such as GE HealthCare (107) and Siemens Healthineers (90) stretch
+              radiology far to the right.
+            </p>
+          </div>
+          <div class="chart" id="chart-companies" role="img" aria-label="Box plots with jittered dots of AI devices per company in each specialty group, on a log scale, with a median of one device everywhere and radiology reaching 107."></div>
+          <figcaption>Log scale. Subsidiaries of the largest manufacturers are merged under one name. Source: FDA AI-Enabled Medical Devices list (June 2026).</figcaption>
+        </figure>
+
+        <!-- Distribution 2: jitter and box plot over time -->
+        <figure class="chart-block reveal" id="fig-pathway-dates">
+          <div class="chart-text">
+            <h3>The most demanding pathway belongs to the past</h3>
+            <p>
+              Each dot is one device, placed at the date of its FDA decision. Half of the 510(k) clearances came
+              after September 2023. The 19 PMA approvals, the strictest route, are spread over three decades with a
+              median in 2016.
+            </p>
+          </div>
+          <div class="chart" id="chart-pathway-dates" role="img" aria-label="Jitter plot with box plots of decision dates for the 510(k), De Novo and PMA pathways from 1995 to 2026."></div>
+          <figcaption>Vertical position inside each row is random, to avoid overlaps. Source: FDA AI-Enabled Medical Devices list (June 2026).</figcaption>
+        </figure>
+
+        <!-- Ranking: devices per country -->
+        <figure class="chart-block reveal" id="fig-origin-countries">
+          <div class="chart-text">
+            <h3>More than half of the AI devices authorized by the FDA come from abroad</h3>
+            <p>
+              Companies based in the United States filed 713 of the 1,521 devices with a known address (47%). The
+              other 53% come from 34 countries, led by Israel, where Aidoc alone has 34 devices, then France, China,
+              South Korea and Japan. Hover over a bar to see the companies behind each country.
+            </p>
+          </div>
+          <div class="chart-legend" id="legend-origin-countries"></div>
+          <div class="chart" id="chart-origin-countries" role="img" aria-label="Horizontal bar chart of FDA-authorized AI devices by country of the applicant: United States 713, Israel 121, France 91, China 79, South Korea 74, Japan 59, Canada 57, United Kingdom 49, then smaller countries."></div>
+          <figcaption>Country of the applicant's address in the FDA submission, which can be a local subsidiary rather than the headquarters (GE HealthCare, for example, also files from France, China and Japan). 3 PMA devices have no address and are left out. Sources: openFDA 510(k) and PMA APIs (downloaded 8 December 2026), FDA AI-Enabled Medical Devices list (June 2026).</figcaption>
+        </figure>
+
+        <!-- Uncertainty: medians with confidence intervals -->
+        <figure class="chart-block reveal" id="fig-median-ci">
+          <div class="chart-text">
+            <h3>More trials, less uncertainty: randomized AI trials enrol about 150 people</h3>
+            <p>
+              The dot is the median size of the randomized AI trials started each year, and the bar its 95%
+              confidence interval. In 2018, with only 24 trials, the median could be anywhere between 60 and 219 participants, whereas in 2025, with 370 trials, it lies between 120 and 172. The estimates do not show
+              trials getting larger.
+            </p>
+          </div>
+          <div class="chart" id="chart-median-ci" role="img" aria-label="Dot and interval chart of the median number of participants in randomized AI trials by start year, 2018 to 2025, with 95% bootstrap confidence intervals that narrow as the number of trials grows."></div>
+          <figcaption>Intervals from 2,000 bootstrap resamples. Planned enrollment is used for trials that are still running, so recent years may change. Source: ClinicalTrials.gov API v2.</figcaption>
+        </figure>
+
+        <!-- Time + composition: recall events per year by cause -->
+        <figure class="chart-block reveal" id="fig-recall-years">
+          <div class="chart-text">
+            <h3>Software is the first known cause of AI device recalls</h3>
+            <p>
+              Recalls grow with the number of devices on the market, between 1.3 and 4.2 recall events a year for
+              every 100 AI devices authorized by then. Software causes 41% of the 160 events, more than device design
+              or manufacturing. Many recent recalls are still under investigation by the company, so the share of
+              software may still rise.
+            </p>
+          </div>
+          <div class="chart-legend" id="legend-recall-years"></div>
+          <div class="chart" id="chart-recall-years" role="img" aria-label="Stacked bar chart of recall events of AI devices per year by cause, 2016 to 2026, rising from 2 in 2016 to 31 in 2025, with software the largest known cause."></div>
+          <figcaption>One recall event can cover several products. Causes follow the FDA root-cause field: “Not yet determined” groups recalls still under investigation by the company. 2026 covers recalls initiated up to early December, and the 12 events before 2016 are not shown. Source: openFDA device recall API (downloaded 15 December 2026).</figcaption>
+        </figure>
+        </details>
+      </div>
+    </section>
+</main>
 
   <footer class="footer">
     <div class="container footer-inner">
