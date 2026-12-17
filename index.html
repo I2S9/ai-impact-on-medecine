@@ -15,11 +15,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=2026-12-16d">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-17a">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js" defer></script>
-  <script src="data/chart-data.js?v=2026-12-15h" defer></script>
+  <script src="data/chart-data.js?v=2026-12-17a" defer></script>
   <script src="js/main.js?v=2026-11-26v" defer></script>
-  <script src="js/charts.js?v=2026-12-16a" defer></script>
+  <script src="js/charts.js?v=2026-12-17a" defer></script>
   <script src="js/research.js?v=2026-11-30a" defer></script>
   <script src="js/origin.js?v=2026-12-08a" defer></script>
   <script src="js/vendor/topojson-client.min.js" defer></script>
@@ -267,9 +267,9 @@
           <h2 class="reveal">Why radiology dominates</h2>
           <p class="section-subtitle reveal">Specialties and outputs of the authorized devices</p>
           <p class="lead reveal">
-            Three AI devices out of four are in radiology. The charts below show how early radiology took the lead,
-            and what its devices actually do: mostly tasks on medical images, which are already digital and
-            standardized, and therefore the easiest data for AI to learn from.
+            Three AI devices out of four are in radiology. The charts below show what its devices actually do,
+            mostly tasks on medical images, which are already digital and standardized, and therefore the easiest
+            data for AI to learn from, and how this differs from the other specialties.
           </p>
         </header>
 
@@ -287,18 +287,6 @@
           <figcaption>Each square is 1% of the 1,524 devices. Source: FDA AI-Enabled Medical Devices list (June 2026).</figcaption>
         </figure>
 
-        <!-- Mandatory 3: heatmap -->
-        <figure class="chart-block reveal" id="fig-heatmap">
-          <div class="chart-text">
-            <h3>A decade of AI, specialty by specialty</h3>
-            <p>
-              The darker the cell, the more devices were authorized that year. Radiology lights up from 2018, while most other specialties stay pale, with only a handful of devices a year.
-            </p>
-          </div>
-          <div class="chart-legend chart-legend-scale" id="legend-heatmap"></div>
-          <div class="chart" id="chart-heatmap" role="img" aria-label="Heatmap of authorizations by specialty and year, 2016 to 2026."></div>
-          <figcaption>Colour uses a square-root scale so that small counts stay visible. 2026 covers January to March only. Source: FDA AI-Enabled Medical Devices list (June 2026).</figcaption>
-        </figure>
 
         <!-- Time 2: small multiple line charts -->
         <figure class="chart-block reveal" id="fig-functions">
@@ -312,6 +300,22 @@
           </div>
           <div class="chart" id="chart-functions" role="img" aria-label="Six small line charts of device outputs per year from 2016 to 2025, where segmentation and measurement grow fastest and classification or diagnosis stays lowest."></div>
           <figcaption>Based on the 1,421 devices whose AI function is described in FDA documents, and a device can have several outputs. The annotations do not cover the 103 other devices, which are spread over all years. Source: Wang et al. (2026), clinical-function annotations v1.3.0.</figcaption>
+        </figure>
+
+        <!-- Mandatory 3: heatmap -->
+        <figure class="chart-block reveal" id="fig-specialty-functions">
+          <div class="chart-text">
+            <h3>Radiology outlines and measures, other specialties ask AI to classify</h3>
+            <p>
+              Each cell gives the share of a specialty's devices that produce one kind of output. In radiology,
+              56% of the devices outline structures on images and only 15% classify or diagnose. Elsewhere the tool
+              is more often asked for an answer: 67% of hematology devices sort blood cells into types, and 88% of
+              gastroenterology devices detect polyps during endoscopy. Hover a cell to highlight its specialty.
+            </p>
+          </div>
+          <div class="chart-legend chart-legend-scale" id="legend-specialty-functions"></div>
+          <div class="chart" id="chart-specialty-functions" role="img" aria-label="Heatmap of the share of devices in seven specialty groups that produce each of nine AI outputs. Radiology is highest for outlining (56%) and measuring (44%), while hematology (67%), neurology (46%) and cardiovascular (47%) devices classify or diagnose more often, and gastroenterology devices mostly detect (88%)."></div>
+          <figcaption>Based on the 1,421 devices with an annotated AI function, with the number of devices of each specialty in brackets. A device can have several outputs, so a row can add up to more than 100%. Source: FDA AI-Enabled Medical Devices list (June 2026) and Wang et al. (2026), clinical-function annotations v1.3.0.</figcaption>
         </figure>
       </div>
     </section>
@@ -548,7 +552,8 @@
             <p>
               Three devices out of four are in radiology. Medical images are already digital and standardized, which
               makes them easier to collect for training, and the most common AI outputs are tasks done on images:
-              outlining structures (629 of the 1,421 annotated devices) and measuring them (584). Almost all radiology
+              outlining structures (629 of the 1,421 annotated devices) and measuring them (584). Radiology rarely asks AI
+              for a diagnosis (15% of its devices), while hematology (67%) and cardiovascular (47%) devices do so far more often. Almost all radiology
               tools (98.5%) are cleared through the 510(k) pathway, by similarity to an existing device, so each new
               tool eases the way for the next one. Eight large imaging manufacturers, such as GE, Siemens, Philips
               and Canon, file about 30% of them.
@@ -702,7 +707,7 @@
         </header>
 
         <details class="more-charts reveal">
-          <summary>Show the 9 other charts</summary>
+          <summary>Show the 10 other charts</summary>
 
         <!-- Mandatory 2: grouped bar chart -->
         <figure class="chart-block reveal" id="fig-grouped">
@@ -716,6 +721,19 @@
           <div class="chart-legend" id="legend-grouped"></div>
           <div class="chart" id="chart-grouped" role="img" aria-label="Grouped bar chart of authorizations in 2023, 2024 and 2025 for the five largest specialties."></div>
           <figcaption>The five specialties with the most AI devices overall. Source: FDA AI-Enabled Medical Devices list (June 2026).</figcaption>
+        </figure>
+
+        <!-- Specialty x year heatmap -->
+        <figure class="chart-block reveal" id="fig-heatmap">
+          <div class="chart-text">
+            <h3>A decade of AI, specialty by specialty</h3>
+            <p>
+              The darker the cell, the more devices were authorized that year. Radiology lights up from 2018, while most other specialties stay pale, with only a handful of devices a year.
+            </p>
+          </div>
+          <div class="chart-legend chart-legend-scale" id="legend-heatmap"></div>
+          <div class="chart" id="chart-heatmap" role="img" aria-label="Heatmap of authorizations by specialty and year, 2016 to 2026."></div>
+          <figcaption>Colour uses a square-root scale so that small counts stay visible. 2026 covers January to March only. Source: FDA AI-Enabled Medical Devices list (June 2026).</figcaption>
         </figure>
 
         <!-- Mandatory 4: 100% stacked bar chart -->

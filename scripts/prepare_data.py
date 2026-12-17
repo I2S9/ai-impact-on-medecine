@@ -100,6 +100,44 @@ def heatmap(df):
     return {"rows": rows, "years": years, "cells": cells}
 
 
+SPECIALTY_FUNCTION_ROWS = 6
+SPECIALTY_FUNCTION_COLUMNS = {
+    "SEGMENTATION_OR_LOCALIZATION": "Outline",
+    "MEASUREMENT_OR_QUANTIFICATION": "Measure",
+    "DETECTION_OR_ALERT": "Detect or alert",
+    "CLASSIFICATION_OR_DIAGNOSIS": "Classify or diagnose",
+    "RECONSTRUCTION_OR_ENHANCEMENT": "Improve images",
+    "DOCUMENTATION_OR_SUMMARY": "Document",
+    "RECOMMENDATION_OR_PLANNING": "Recommend or plan",
+    "RISK_SCORE_OR_PREDICTION": "Predict a risk",
+    "CONTROL_OR_AUTOMATION": "Control a device",
+}
+
+
+def specialty_functions(df):
+    """Heatmap: share of each specialty's annotated devices with each AI output."""
+    labels = pd.read_csv(LABELS)
+    d = labels.merge(df[["submission_number", "medical_specialty"]], on="submission_number")
+    sizes = d.groupby("medical_specialty")["submission_number"].nunique().sort_values(ascending=False)
+    top = sizes.index[:SPECIALTY_FUNCTION_ROWS].tolist()
+    d["row"] = d["medical_specialty"].where(d["medical_specialty"].isin(top), "Other specialties")
+    rows = top + ["Other specialties"]
+    devices_per_row = d.groupby("row")["submission_number"].nunique()
+    counts = d.drop_duplicates(["submission_number", "label"]).groupby(["row", "label"]).size()
+    cells = []
+    for r in rows:
+        n = int(devices_per_row[r])
+        for code in SPECIALTY_FUNCTION_COLUMNS:
+            c = int(counts.get((r, code), 0))
+            cells.append({"row": r, "column": SPECIALTY_FUNCTION_COLUMNS[code], "count": c,
+                          "devices": n, "share": round(c / n * 100)})
+    return {
+        "rows": [{"name": r, "devices": int(devices_per_row[r])} for r in rows],
+        "columns": list(SPECIALTY_FUNCTION_COLUMNS.values()),
+        "cells": cells,
+    }
+
+
 def pathway_share(df):
     """100% stacked bar chart: regulatory pathway within each specialty."""
     top = top_specialties(df, 6)
@@ -735,6 +773,7 @@ def main():
         "devices": devices(df),
         "cumulative": cumulative(df),
         "functions": functions(df),
+        "specialtyFunctions": specialty_functions(df),
         "companies": companies(df),
         "pathwayDates": pathway_dates(df),
         "ridgeline": ridgeline(df),

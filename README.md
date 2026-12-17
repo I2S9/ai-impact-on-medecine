@@ -77,7 +77,7 @@ The website follows the four supporting questions, one chart section for each, a
 | **What we found** | Answers to the main question and to Q1 to Q4 |
 | **How we used AI** | How Claude helped with the animations and interactions, and how we checked its work |
 | **Data at hand** | Datasets, known limits and glossary |
-| **More charts** | Nine further charts, in a collapsible panel |
+| **More charts** | Ten further charts, in a collapsible panel |
 
 ## Charts
 
@@ -92,8 +92,8 @@ Every chart is drawn with D3.js, animates when it scrolls into view, shows a too
 | Every dot is one authorized device | Radial dot chart (extra), after The Rhythm of Food by Moritz Stefaner | One dot per device, by year and day of decision, coloured by year, with filters by specialty | Q1, Q2 |
 | Authorizations have almost tripled since 2020 | Bar chart | Number of authorizations per year, from 2012 to 2026 | Q1 |
 | Out of 100 AI devices, 76 are in radiology | Waffle chart | Distribution of 100 devices across specialties | Q2 |
-| A decade of AI, specialty by specialty | Heatmap | Authorizations by specialty and year, 2016 to 2026 | Q1, Q2 |
 | AI mostly outlines and measures, but rarely gives a diagnosis | Small multiple line charts | What devices produce, year by year | Q2 |
+| Radiology outlines and measures, other specialties ask AI to classify | Heatmap | Share of each specialty's devices producing each AI output | Q2 |
 | Trials and authorizations grow more than twice as fast as research | Indexed line chart (log scale) | Publications, trials and authorizations per year, 2016 = ×1 | Q1, Q3 |
 | Neurology publishes 313 AI papers for every authorized device | Line chart | Cumulative publications per authorized device, by specialty | Q3 |
 | One AI trial in three goes silent | 100% stacked bar chart | Status of AI trials by start year | Q3 |
@@ -108,6 +108,7 @@ Every chart is drawn with D3.js, animates when it scrolls into view, shows a too
 | Chart | Type | What it shows | Question |
 | --- | --- | --- | :---: |
 | Radiology grows faster than everything else combined | Grouped bar chart | Top five specialties in 2023, 2024 and 2025 | Q1, Q2 |
+| A decade of AI, specialty by specialty | Heatmap | Authorizations by specialty and year, 2016 to 2026 | Q1, Q2 |
 | Almost every device takes the shortest route | 100% stacked bar chart | Share of the 510(k), De Novo and PMA pathways by specialty | Q2, Q3 |
 | Radiology took off first and never slowed down | Line chart | Cumulative authorizations per group, quarter by quarter | Q1, Q2 |
 | Each specialty has its own wave | Ridgeline (extra) | Distribution of decision dates per specialty | Q1, Q2 |

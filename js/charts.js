@@ -550,6 +550,134 @@
   }
 
   // =====================================================================
+  // 3b. Heatmap: what AI does in each specialty (share of its devices)
+  // =====================================================================
+  var SPEC_SHORT = {
+    "Radiology": "Radiology", "Cardiovascular": "Cardio", "Neurology": "Neuro",
+    "Anesthesiology": "Anesth.", "Gastroenterology-Urology": "Gastro-uro", "Hematology": "Hemato",
+    "Other specialties": "Other"
+  };
+
+  function drawSpecialtyFunctions(el, width, animate) {
+    var sf = DATA.specialtyFunctions;
+    var narrow = width < 640;
+    // Wide screens: specialties in rows. Narrow screens: AI outputs in rows, so the long labels fit.
+    var rowKeys = narrow ? sf.columns : sf.rows.map(function (r) { return r.name; });
+    var colKeys = narrow ? sf.rows.map(function (r) { return r.name; }) : sf.columns;
+    var size = {};
+    sf.rows.forEach(function (r) { size[r.name] = r.devices; });
+
+    var m = { top: narrow ? 70 : 46, right: 4, bottom: 4, left: narrow ? 134 : 210 };
+    var cellH = narrow ? 34 : 44;
+    var height = rowKeys.length * cellH + m.top + m.bottom;
+    var w = width - m.left - m.right;
+    var h = height - m.top - m.bottom;
+
+    var x = d3.scaleBand().domain(colKeys).range([0, w]).padding(0.06);
+    var y = d3.scaleBand().domain(rowKeys).range([0, h]).padding(0.08);
+    var color = d3.scaleSequential()
+      .domain([0, 100])
+      .interpolator(d3.interpolateRgbBasis(["#e8f2fc", "#9dc8f7", "#338ced", "#1b64be", "#0e3d7e"]));
+
+    function rowOf(c) { return narrow ? c.column : c.row; }
+    function colOf(c) { return narrow ? c.row : c.column; }
+
+    var svg = d3.select(el).append("svg").attr("viewBox", [0, 0, width, height].join(" ")).attr("aria-hidden", "true");
+    var g = svg.append("g").attr("transform", "translate(" + m.left + "," + m.top + ")");
+
+    // Column labels on top: on two lines on wide screens, tilted on narrow ones
+    g.append("g").selectAll("text").data(colKeys).join("text")
+      .attr("class", "axis-label")
+      .attr("text-anchor", narrow ? "start" : "middle")
+      .attr("x", function (k) { return x(k) + x.bandwidth() / 2; })
+      .attr("y", narrow ? -8 : -26)
+      .attr("transform", function (k) {
+        return narrow ? "rotate(-50," + (x(k) + x.bandwidth() / 2) + ",-8)" : null;
+      })
+      .each(function (k) {
+        var label = narrow ? SPEC_SHORT[k] || k : k;
+        var words = label.split(" ");
+        var half = Math.ceil(words.length / 2);
+        var lines = narrow ? [label] : words.length < 2 ? ["", label] : [words.slice(0, half).join(" "), words.slice(half).join(" ")];
+        d3.select(this).selectAll("tspan").data(lines).join("tspan")
+          .attr("x", x(k) + x.bandwidth() / 2)
+          .attr("dy", function (l, i) { return i ? "1.2em" : 0; })
+          .text(function (l) { return l; });
+      });
+
+    // Row labels, with the number of devices for specialties
+    var rowLabels = g.append("g").selectAll("text").data(rowKeys).join("text")
+      .attr("class", "axis-label")
+      .attr("x", -12)
+      .attr("y", function (k) { return y(k) + y.bandwidth() / 2; })
+      .attr("text-anchor", "end")
+      .attr("dominant-baseline", "middle");
+    rowLabels.append("tspan").attr("font-weight", 600).text(function (k) { return k; });
+    if (!narrow) {
+      rowLabels.append("tspan").attr("class", "axis-note").attr("dx", 6)
+        .text(function (k) { return "(" + fmt(size[k]) + ")"; });
+    }
+
+    var cell = g.selectAll("g.cell").data(sf.cells).join("g").attr("class", "cell")
+      .attr("transform", function (c) { return "translate(" + x(colOf(c)) + "," + y(rowOf(c)) + ")"; });
+
+    var rects = cell.append("rect")
+      .attr("class", "mark")
+      .attr("width", x.bandwidth())
+      .attr("height", y.bandwidth())
+      .attr("rx", 4)
+      .attr("fill", function (c) { return c.count === 0 ? "#f3f6f8" : color(c.share); });
+
+    var labels = cell.append("text")
+      .attr("class", "cell-value")
+      .attr("x", x.bandwidth() / 2)
+      .attr("y", y.bandwidth() / 2)
+      .attr("text-anchor", "middle")
+      .attr("dominant-baseline", "central")
+      .attr("fill", function (c) { return c.share >= 45 ? "#ffffff" : "#33475b"; })
+      .attr("font-size", narrow ? 11 : 13)
+      .attr("font-weight", 600)
+      .text(function (c) { return c.count === 0 ? "" : Math.round(c.count / c.devices * 100) + "%"; });
+
+    cell.on("pointerenter pointermove", function (event, c) {
+        rects.attr("opacity", function (o) { return o.row === c.row ? 1 : 0.35; });
+        labels.attr("opacity", function (o) { return o.row === c.row ? 1 : 0.35; });
+        showTooltip(event, tip(escapeHtml(c.row) + " · " + escapeHtml(c.column), [
+          fmt(c.count) + " of its " + fmt(c.devices) + " annotated devices (" + Math.round(c.count / c.devices * 100) + "%)"
+        ]));
+      })
+      .on("pointerleave", function () {
+        rects.attr("opacity", 1);
+        labels.attr("opacity", 1);
+        hideTooltip();
+      });
+
+    if (animate) {
+      cell.attr("opacity", 0)
+        .transition()
+        .delay(function (c) { return colKeys.indexOf(colOf(c)) * 70 + rowKeys.indexOf(rowOf(c)) * 30; })
+        .duration(600).ease(EASE)
+        .attr("opacity", 1);
+    }
+
+    var legendEl = document.getElementById("legend-specialty-functions");
+    if (legendEl && !legendEl.hasChildNodes()) {
+      var lw = narrow ? 110 : 220, lh = 10;
+      var wrap = d3.select(legendEl).append("div").attr("class", "legend-scale");
+      wrap.append("span").text("Share of the specialty's devices");
+      var ls = wrap.append("svg").attr("width", lw + 52).attr("height", 30).attr("aria-hidden", "true");
+      var grad = ls.append("defs").append("linearGradient").attr("id", "spec-fn-grad");
+      d3.range(0, 1.01, 0.1).forEach(function (t) {
+        grad.append("stop").attr("offset", t * 100 + "%").attr("stop-color", color(t * 100));
+      });
+      ls.append("rect").attr("x", 12).attr("width", lw).attr("height", lh).attr("rx", 5).attr("fill", "url(#spec-fn-grad)");
+      var lx = d3.scaleLinear().domain([0, 100]).range([12, 12 + lw]);
+      ls.append("g").attr("class", "axis").attr("transform", "translate(0," + (lh + 2) + ")")
+        .call(d3.axisBottom(lx).tickValues(narrow ? [0, 50, 100] : [0, 25, 50, 75, 100]).tickFormat(function (v) { return v + "%"; }).tickSize(0).tickPadding(6));
+    }
+  }
+
+  // =====================================================================
   // 4. 100% stacked bar chart: regulatory pathway within each specialty
   // =====================================================================
   function drawPathway(el, width, animate) {
@@ -738,6 +866,13 @@
       return DATA.heatmap.cells.find(function (c) { return c.specialty === r && c.year === yr; }).count;
     }));
   }));
+  addTable("fig-specialty-functions", ["Specialty", "Annotated devices"].concat(DATA.specialtyFunctions.columns),
+    DATA.specialtyFunctions.rows.map(function (r) {
+      return [r.name, fmt(r.devices)].concat(DATA.specialtyFunctions.columns.map(function (col) {
+        var c = DATA.specialtyFunctions.cells.find(function (o) { return o.row === r.name && o.column === col; });
+        return fmt(c.count) + " (" + Math.round(c.count / c.devices * 100) + "%)";
+      }));
+    }));
   addTable("fig-pathway", ["Specialty", "510(k)", "De Novo", "PMA", "Total"], DATA.pathway.rows.map(function (r) {
     return [r.specialty, r["510(k)"], r["De Novo"], r.PMA, r.total];
   }));
@@ -1211,6 +1346,7 @@
   register("chart-bar", drawBar);
   register("chart-grouped", drawGrouped);
   register("chart-heatmap", drawHeatmap);
+  register("chart-specialty-functions", drawSpecialtyFunctions);
   register("chart-pathway", drawPathway);
   register("chart-waffle", drawWaffle);
 

@@ -99,6 +99,17 @@ def main():
     share = rad["company"].str.contains(makers, regex=True).mean() * 100
     check("Findings", f"share of radiology from 8 imaging manufacturers ({share:.1f}%)", f"about {round(share, -1):.0f}%")
 
+    sf = d["specialtyFunctions"]
+    share = {(c["row"], c["column"]): round(c["share"]) for c in sf["cells"]}
+    check("Q2", "radiology devices that outline", f"In radiology,\n{share[('Radiology', 'Outline')]}% of the devices outline"
+          .replace("\n", " "))
+    check("Q2", "radiology devices that classify", f"only {share[('Radiology', 'Classify or diagnose')]}% classify or diagnose")
+    check("Q2", "hematology devices that classify", f"{share[('Hematology', 'Classify or diagnose')]}% of hematology devices")
+    check("Q2", "gastroenterology devices that detect", f"{share[('Gastroenterology-Urology', 'Detect or alert')]}% of gastroenterology devices")
+    check("Findings", "radiology diagnosis share", f"for a diagnosis ({share[('Radiology', 'Classify or diagnose')]}% of its devices)")
+    check("Findings", "cardiovascular diagnosis share", f"cardiovascular ({share[('Cardiovascular', 'Classify or diagnose')]}%)")
+    check("Q2", "annotated devices in the heatmap", f"Based on the {fmt(sum(r['devices'] for r in sf['rows']))} devices with an annotated AI function")
+
     # ---------- Q3 ----------
     r = d["research"]
     growth = {g["key"]: g for g in r["growth"]["series"]}

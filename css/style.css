@@ -2081,3 +2081,12 @@ html.map-modal-open body {
   margin-top: 1.5rem;
   font-size: 0.9rem;
 }
+
+.axis-label .axis-note {
+  font-weight: 400;
+}
+
+.cell-value {
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
