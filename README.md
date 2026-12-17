@@ -90,7 +90,7 @@ Every chart is drawn with D3.js, animates when it scrolls into view, shows a too
 | Chart | Type | What it shows | Question |
 | --- | --- | --- | :---: |
 | Every dot is one authorized device | Radial dot chart (extra), after The Rhythm of Food by Moritz Stefaner | One dot per device, by year and day of decision, coloured by year, with filters by specialty | Q1, Q2 |
-| Authorizations have almost tripled since 2020 | Bar chart | Number of authorizations per year, from 2012 to 2026 | Q1 |
+| Authorizations have almost tripled since 2020 | Bar chart | Number of authorizations per year, from 2012 to 2026, with three FDA milestones | Q1 |
 | Out of 100 AI devices, 76 are in radiology | Waffle chart | Distribution of 100 devices across specialties | Q2 |
 | AI mostly outlines and measures, but rarely gives a diagnosis | Small multiple line charts | What devices produce, year by year | Q2 |
 | Radiology outlines and measures, other specialties ask AI to classify | Heatmap | Share of each specialty's devices producing each AI output | Q2 |

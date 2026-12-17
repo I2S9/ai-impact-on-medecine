@@ -330,6 +330,16 @@
   // =====================================================================
   // 1. Bar chart: authorizations per year
   // =====================================================================
+  // Regulatory milestones shown on the yearly bar chart (dates checked against FDA sources)
+  var MILESTONES = [
+    { date: "2018-04-11", label: "First autonomous AI diagnosis", short: "IDx-DR",
+      text: "11 April 2018: the FDA authorizes IDx-DR, the first AI device that gives a screening result without a doctor reading the images." },
+    { date: "2021-01-12", label: "FDA AI action plan", short: "Action plan",
+      text: "12 January 2021: the FDA publishes its first action plan for AI and machine-learning software used as a medical device." },
+    { date: "2024-12-04", label: "Final guidance on AI updates", short: "Updates guidance", anchor: "end",
+      text: "4 December 2024: the FDA finalizes its guidance on predetermined change control plans, which let companies update an authorized AI model without a new submission." }
+  ];
+
   function drawBar(el, width, animate) {
     var data = DATA.perYear;
     var height = width < 520 ? 300 : 380;
@@ -353,6 +363,33 @@
         .tickValues(width < 520 ? data.map(function (d) { return d.year; }).filter(function (yr) { return yr % 2 === 0; }) : null)
         .tickFormat(function (yr) { return yr === 2026 ? "2026*" : yr; }));
     g.append("line").attr("class", "baseline").attr("x1", 0).attr("x2", w).attr("y1", h).attr("y2", h);
+
+    // Milestones: a thin dashed line at the exact date, drawn behind the bars
+    var narrowBar = width < 640;
+    function dateX(iso) {
+      var d = new Date(iso + "T00:00:00Z");
+      var yr = d.getUTCFullYear();
+      var frac = (d - Date.UTC(yr, 0, 1)) / (Date.UTC(yr + 1, 0, 1) - Date.UTC(yr, 0, 1));
+      return x(yr) + x.bandwidth() / 2 + (frac - 0.5) * x.step();
+    }
+    var miles = g.append("g").attr("class", "milestones").selectAll("g").data(MILESTONES).join("g")
+      .attr("transform", function (d) { return "translate(" + dateX(d.date) + ",0)"; });
+    miles.append("line")
+      .attr("class", "milestone-line")
+      .attr("y1", function (d, i) { return narrowBar ? i * 16 - 4 : -4; })
+      .attr("y2", h);
+    miles.append("text")
+      .attr("class", "milestone-label")
+      .attr("x", function (d) { return d.anchor === "end" ? -5 : 5; })
+      .attr("y", function (d, i) { return narrowBar ? i * 16 + 6 : d.anchor === "end" ? 22 : 6; })
+      .attr("text-anchor", function (d) { return d.anchor === "end" ? "end" : "start"; })
+      .text(function (d) { return narrowBar ? d.short : d.label; });
+    miles.append("rect")
+      .attr("class", "milestone-hit")
+      .attr("x", -8).attr("width", 16).attr("y", -6).attr("height", h + 6)
+      .attr("fill", "transparent")
+      .on("pointerenter pointermove", function (event, d) { showTooltip(event, tip(escapeHtml(d.label), [escapeHtml(d.text)])); })
+      .on("pointerleave", hideTooltip);
 
     var bars = g.selectAll("path.mark").data(data).join("path")
       .attr("class", "mark")

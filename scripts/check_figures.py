@@ -71,6 +71,8 @@ def main():
     check("Q1", f"growth 2020 to 2025 (x{ratio:.2f})", "almost tripled" if 2.75 <= ratio < 3 else "tripled")
     check("Q1", "fewer than 30 a year until 2017",
           "fewer than 30" if max(c for y, c in per_year.items() if y <= 2017) < 30 else "!")
+    check("Q1", "authorizations in 2020, before the action plan", f"it had already authorized {s['count2020']} devices in 2020")
+    check("Q1", "authorizations in 2024, year of the update guidance", f"a year with {per_year[2024]} authorizations")
     check("Q1", "devices before 2012", f"{s['total'] - sum(per_year.values())} devices authorized before 2012")
     check("Q1", "devices on the radial chart since 2016", f"({fmt(len(d['devices']))} of {fmt(s['total'])})")
 
