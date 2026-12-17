@@ -83,6 +83,8 @@ def main():
     check("Q2", "devices with annotated functions", f"{fmt(f['devicesAnnotated'])} devices whose AI function")
     seg, mea = panel["Segmentation or localization"], panel["Measurement or quantification"]
     cla = panel["Classification or diagnosis"]
+    labels = pd.read_csv(RAW / "fda_ai_output_labels_v1.3.0.csv")
+    check("Q2", "devices without annotations", f"do not cover the {s['total'] - labels['submission_number'].nunique()} other devices")
     check("Q2", "segmentation in 2025", f"{seg['values'][-1]} devices outlined structures")
     check("Q2", "measurement in 2025", f"{mea['values'][-1]} measured them")
     check("Q2", "classification in 2025", f"only {cla['values'][-1]} produced a classification")
@@ -164,6 +166,9 @@ def main():
     check("Q4", "recalled within two years", f"{i['withinTwoYears']}% within two years")
     check("Q4", "recalls before authorization", f"the {i['beforeAuthorization']} recalls dated before")
     check("Q4", "devices with one of nine outputs", f"Based on the {fmt(i['annotatedDevices'])} devices")
+    check("Q4", "annotated devices with only other outputs",
+          f"the {f['devicesAnnotated'] - i['annotatedDevices']} other annotated devices only have outputs labelled")
+    check("Data", "totals explained", f"all {fmt(s['total'])} devices for the counts, {fmt(o['known'])} with a known company address")
     fn = {x["function"]: x for x in i["byFunction"]}
     acting = [fn[k] for k in ("Control or automation", "Recommendation or planning", "Image reconstruction or enhancement")]
     check("Q4", "recall share, acting AI",

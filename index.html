@@ -311,7 +311,7 @@
             </p>
           </div>
           <div class="chart" id="chart-functions" role="img" aria-label="Six small line charts of device outputs per year from 2016 to 2025, where segmentation and measurement grow fastest and classification or diagnosis stays lowest."></div>
-          <figcaption>Based on the 1,421 devices whose AI function is described in FDA documents, and a device can have several outputs. Source: Wang et al. (2026), clinical-function annotations v1.3.0.</figcaption>
+          <figcaption>Based on the 1,421 devices whose AI function is described in FDA documents, and a device can have several outputs. The annotations do not cover the 103 other devices, which are spread over all years. Source: Wang et al. (2026), clinical-function annotations v1.3.0.</figcaption>
         </figure>
       </div>
     </section>
@@ -363,7 +363,7 @@
             <p>
               Of the AI trials that started between 2019 and 2022, 36% now have an “unknown” status: their
               registry entry has not been updated for more than two years, so nobody knows whether they finished.
-              Only 3% were officially stopped or withdrawn.
+              Only 4% were officially stopped or withdrawn.
             </p>
           </div>
           <div class="chart-legend" id="legend-trial-status"></div>
@@ -374,10 +374,10 @@
         <!-- Distribution: participants per trial -->
         <figure class="chart-block reveal" id="fig-enrollment">
           <div class="chart-text">
-            <h3>A typical AI trial tests its tool on about a hundred people</h3>
+            <h3>Trials that test an AI tool on patients enrol about 120 people</h3>
             <p>
-              Each dot is one closed trial, placed by the number of participants it actually enrolled. Half of the
-              randomized trials, the strongest kind of evidence, included fewer than 120 people, while observational studies, which often reuse existing patient records, are larger, with a median of 300.
+              Each dot is one closed trial, placed by the number of participants it actually enrolled. Randomized
+              trials, the strongest kind of evidence, included a median of 120 people, while observational studies, which often reuse existing patient records, are larger, with a median of 300.
             </p>
           </div>
           <div class="chart" id="chart-enrollment" role="img" aria-label="Box plots with jittered dots of participants enrolled in AI clinical trials, on a log scale, by design: observational median 300, non-randomized median 115, randomized median 120."></div>
@@ -494,7 +494,7 @@
           </div>
           <div class="chart-legend" id="legend-recall-functions"></div>
           <div class="chart" id="chart-recall-functions" role="img" aria-label="Horizontal stacked bar chart of the share of AI devices recalled at least once, by what the AI produces: control or automation 16.7%, recommendation or planning 16.7%, image reconstruction 14.2%, classification 5%, segmentation 4.4%, measurement 4.1%, risk score 3.2%, detection 2%, documentation 1.6%."></div>
-          <figcaption>A device can have several outputs, so it can appear in several bars. Based on the 1,410 devices with one of these nine outputs in the annotations of Wang et al. (2026). Recalls are linked to the devices by their 510(k), De Novo or PMA number, and the 6 recalls dated before the device's own authorization, which concern an earlier version, are left out. Sources: openFDA device recall API (downloaded 15 December 2026), Wang et al. (2026), FDA AI-Enabled Medical Devices list (June 2026).</figcaption>
+          <figcaption>A device can have several outputs, so it can appear in several bars. Based on the 1,410 devices with one of these nine outputs in the annotations of Wang et al. (2026), the 11 other annotated devices only have outputs labelled “other”. Recalls are linked to the devices by their 510(k), De Novo or PMA number, and the 6 recalls dated before the device's own authorization, which concern an earlier version, are left out. Sources: openFDA device recall API (downloaded 15 December 2026), Wang et al. (2026), FDA AI-Enabled Medical Devices list (June 2026).</figcaption>
         </figure>
 
         <!-- Distribution: time from authorization to the first recall -->
@@ -559,7 +559,7 @@
             <h3>Research runs ahead, evidence lags behind</h3>
             <p>
               Neurology publishes 313 AI papers for every authorized device. The trials meant to test these tools are
-              small, with about a hundred participants for a typical one, and one in three trials started between
+              small, with a median of 120 participants in randomized trials, and one in three trials started between
               2019 and 2022 now has an unknown status. China takes part in the most AI trials, but the United States
               obtains most of the authorizations.
             </p>
@@ -664,6 +664,7 @@
           </table>
         </div>
         <p class="data-note reveal">Every source above feeds the charts of the website. The raw snapshots and the scripts that download and prepare them are in the GitHub repository.</p>
+        <p class="data-note reveal">The totals change slightly from one chart to another because each chart keeps only the devices it can place: all 1,524 devices for the counts, 1,521 with a known company address for the map, 1,482 decided since 2016 for the radial chart, 1,421 with an annotated AI function, and 1,410 with one of the nine outputs used for recalls. A script in the repository recomputes every figure quoted on this page from the data.</p>
 
         <h3 class="subhead reveal">Known limits</h3>
         <div class="limits-grid">

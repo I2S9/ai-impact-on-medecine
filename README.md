@@ -97,7 +97,7 @@ Every chart is drawn with D3.js, animates when it scrolls into view, shows a too
 | Trials and authorizations grow more than twice as fast as research | Indexed line chart (log scale) | Publications, trials and authorizations per year, 2016 = ×1 | Q1, Q3 |
 | Neurology publishes 313 AI papers for every authorized device | Line chart | Cumulative publications per authorized device, by specialty | Q3 |
 | One AI trial in three goes silent | 100% stacked bar chart | Status of AI trials by start year | Q3 |
-| A typical AI trial tests its tool on about a hundred people | Box plot and jitter | Participants enrolled, by trial design | Q3 |
+| Trials that test an AI tool on patients enrol about 120 people | Box plot and jitter | Participants enrolled, by trial design | Q3 |
 | China runs the most AI trials, but the United States obtains the most authorizations | Choropleth world map (Equal Earth projection) | Devices by applicant country, trials by site country, per million inhabitants, or the gap between the two, with a time slider and a full-screen explorer | Q1, Q3 |
 | Until 2015 almost every AI device was American, but in 2025, 58% came from abroad | 100% stacked bar chart | Region of the applicant (United States, Europe, Israel, Asia, other) by decision year | Q1 |
 | AI that acts is recalled far more often than AI that alerts | Horizontal stacked bar chart | Share of devices recalled at least once by what the AI produces, split between software and other causes | Q4 |
@@ -217,6 +217,7 @@ python scripts/fetch_origin_data.py  # optional: download a new openFDA snapshot
 python scripts/fetch_population.py   # optional: download the latest World Bank population
 python scripts/fetch_q4_data.py      # optional: download new recalls and adverse events (needs a free openFDA key)
 python scripts/prepare_data.py
+python scripts/check_figures.py      # check that every figure quoted on the site matches the data
 ```
 
 ## License
