@@ -93,7 +93,7 @@ Every chart is drawn with D3.js, animates when it scrolls into view, shows a too
 | Authorizations have almost tripled since 2020 | Bar chart | Number of authorizations per year, from 2012 to 2026, with three FDA milestones | Q1 |
 | Out of 100 AI devices, 76 are in radiology | Waffle chart | Distribution of 100 devices across specialties | Q2 |
 | AI mostly outlines and measures, but rarely gives a diagnosis | Small multiple line charts | What devices produce, year by year | Q2 |
-| Radiology outlines and measures, other specialties ask AI to classify | Heatmap | Share of each specialty's devices producing each AI output | Q2 |
+| Each specialty asks AI for something different | Heatmap | Share of each specialty's devices producing each AI output | Q2 |
 | Trials and authorizations grow more than twice as fast as research | Indexed line chart (log scale) | Publications, trials and authorizations per year, 2016 = ×1 | Q1, Q3 |
 | Neurology publishes 313 AI papers for every authorized device | Line chart | Cumulative publications per authorized device, by specialty | Q3 |
 | One AI trial in three goes silent | 100% stacked bar chart | Status of AI trials by start year | Q3 |
