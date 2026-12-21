@@ -47,7 +47,7 @@
   function endLabels(g, series, w, h, narrow) {
     var labels = KIT.spreadLabels(series.map(function (s) {
       return { s: s, y: s.endY, target: s.endY };
-    }), narrow ? 30 : 18, 0, h);
+    }), 32, 0, h);  // two lines per label (name and value)
     var lab = g.append("g").selectAll("g").data(labels).join("g")
       .attr("transform", function (d) { return "translate(" + (w + 10) + "," + d.y + ")"; });
     lab.append("circle").attr("r", 4).attr("cx", -10)
@@ -151,7 +151,7 @@
       var last = s.rows[s.rows.length - 1];
       return {
         label: s.group, short: s.group.replace("Cardiovascular", "Cardio"),
-        color: KIT.LINE_COLORS[s.group], endY: y(last.ratio), value: fmt(Math.round(last.ratio)) + " papers / device"
+        color: KIT.LINE_COLORS[s.group], endY: y(last.ratio), value: fmt(Math.round(last.ratio)) + (narrow ? " per device" : " papers / device")
       };
     }), w, h, narrow);
     if (animate) lab.attr("opacity", 0).transition().delay(1400).duration(500).attr("opacity", 1);
@@ -372,11 +372,10 @@
     var ends = [rows[0], rows[rows.length - 1]];
     var labels = g.append("g").selectAll("text").data(ends).join("text")
       .attr("class", "value-label")
-      .attr("x", function (r) { return cx(r) + 12; })
-      .attr("y", function (r) { return y(r.median); })
+      .attr("x", function (r, i) { return i === 0 ? cx(r) + 12 : cx(r); })
+      .attr("y", function (r, i) { return i === 0 ? y(r.median) : y(r.high) - 10; })
       .attr("dy", "0.35em")
-      .attr("text-anchor", function (r, i) { return i === 0 ? "start" : "end"; })
-      .attr("dx", function (r, i) { return i === 0 ? 0 : -24; })
+      .attr("text-anchor", function (r, i) { return i === 0 ? "start" : "middle"; })
       .text(function (r) { return fmt(r.median); });
     if (animate) labels.attr("opacity", 0).transition().delay(1300).duration(500).attr("opacity", 1);
   }

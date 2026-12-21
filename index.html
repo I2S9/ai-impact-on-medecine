@@ -19,8 +19,8 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js" defer></script>
   <script src="data/chart-data.js?v=2026-12-17a" defer></script>
   <script src="js/main.js?v=2026-11-26v" defer></script>
-  <script src="js/charts.js?v=2026-12-17b" defer></script>
-  <script src="js/research.js?v=2026-11-30a" defer></script>
+  <script src="js/charts.js?v=2026-12-21a" defer></script>
+  <script src="js/research.js?v=2026-12-21a" defer></script>
   <script src="js/origin.js?v=2026-12-08a" defer></script>
   <script src="js/vendor/topojson-client.min.js" defer></script>
   <script src="data/world-110m.js" defer></script>
@@ -256,7 +256,7 @@
               more than one per working day. The rules followed the market rather than opening it: when the FDA
               published its first AI action plan in January 2021, it had already authorized 114 devices in 2020,
               and its final guidance on updating AI models came in December 2024, a year with 235 authorizations.
-              Hover a dashed line to read each milestone.
+              Hover or tap a dashed line to read each milestone.
             </p>
           </div>
           <div class="chart" id="chart-bar" role="img" aria-label="Bar chart of AI-enabled devices authorized per year, from 5 in 2012 to 333 in 2025, with dashed lines for three FDA milestones: the first autonomous AI diagnosis in April 2018, the first AI action plan in January 2021 and the final guidance on AI updates in December 2024."></div>
@@ -283,7 +283,7 @@
             <h3>Out of 100 AI devices, 76 are in radiology</h3>
             <p>
               One reason for this lead: radiology data is already digital. Scans are images that algorithms can
-              learn from. Hover a specialty to highlight its share.
+              learn from. Hover or tap a specialty to highlight its share.
             </p>
             <ul class="waffle-legend" id="legend-waffle"></ul>
           </div>
@@ -314,12 +314,12 @@
               Each cell gives the share of a specialty's devices that produce one kind of output. In radiology,
               56% of the devices outline structures on images and only 15% classify or diagnose. Elsewhere the tool
               is more often asked for an answer: 67% of hematology devices sort blood cells into types, and 88% of
-              gastroenterology devices detect polyps during endoscopy. Hover a cell to highlight its specialty.
+              gastroenterology devices detect polyps during endoscopy. Hover or tap a cell to highlight its specialty.
             </p>
           </div>
           <div class="chart-legend chart-legend-scale" id="legend-specialty-functions"></div>
           <div class="chart" id="chart-specialty-functions" role="img" aria-label="Heatmap of the share of devices in seven specialty groups that produce each of nine AI outputs. Radiology is highest for outlining (56%) and measuring (44%), while hematology (67%), neurology (46%) and cardiovascular (47%) devices classify or diagnose more often, and gastroenterology devices mostly detect (88%)."></div>
-          <figcaption>Based on the 1,421 devices with an annotated AI function, with the number of devices of each specialty in brackets. A device can have several outputs, so a row can add up to more than 100%. Source: FDA AI-Enabled Medical Devices list (June 2026) and Wang et al. (2026), clinical-function annotations v1.3.0.</figcaption>
+          <figcaption>Based on the 1,421 devices with an annotated AI function, with the number of devices of each specialty in brackets on wide screens and in the tooltip on smaller ones. A device can have several outputs, so a row can add up to more than 100%. Source: FDA AI-Enabled Medical Devices list (June 2026) and Wang et al. (2026), clinical-function annotations v1.3.0.</figcaption>
         </figure>
       </div>
     </section>
@@ -343,7 +343,7 @@
             <p>
               Each line is divided by its 2016 value, so that the three can share one scale. AI publications were
               multiplied by 8 between 2016 and 2025, while AI clinical trials and FDA authorizations grew about
-              19 times. Hover over the chart to read the yearly counts.
+              19 times. Hover or tap the chart to read the yearly counts.
             </p>
           </div>
           <div class="chart" id="chart-growth" role="img" aria-label="Line chart on a log scale of AI publications, AI clinical trials started and FDA authorizations per year from 2016 to 2025, indexed to 2016: publications times 8, trials times 19.5, authorizations times 18.5."></div>
@@ -422,7 +422,7 @@
               the world's AI trials with its share of FDA authorizations. Turkey, Egypt, Italy, Spain and China test far
               more than they bring to market, Israel, Japan and the United States do the opposite, and most of Europe
               stays close to balance. Switch the layers to compare, press play to watch the map fill in year by year since 2010,
-              hover over a country for its figures, and click the map to explore it full screen.
+              hover or tap a country for its figures, and click or tap the map to explore it full screen.
             </p>
             <div class="map-toggles">
               <div class="chart-filters" role="group" aria-label="Choose what the map shows">
@@ -771,7 +771,7 @@
             <h3>Radiology took off first and never slowed down</h3>
             <p>
               Counting every authorization since 2012, radiology reaches 1,164 devices by March 2026. Cardiovascular,
-              neurology and all other specialties together add up to 360. Hover over the chart to read the totals
+              neurology and all other specialties together add up to 360. Hover or tap the chart to read the totals
               at any point in time.
             </p>
           </div>
@@ -830,7 +830,7 @@
             <p>
               Companies based in the United States filed 713 of the 1,521 devices with a known address (47%). The
               other 53% come from 34 countries, led by Israel, where Aidoc alone has 34 devices, then France, China,
-              South Korea and Japan. Hover over a bar to see the companies behind each country.
+              South Korea and Japan. Hover or tap a bar to see the companies behind each country.
             </p>
           </div>
           <div class="chart-legend" id="legend-origin-countries"></div>

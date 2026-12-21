@@ -30,7 +30,9 @@
   // ---------- Tooltip ----------
   var tooltip = document.getElementById("tooltip");
 
+  var shownAt = 0;
   function showTooltip(event, html) {
+    shownAt = Date.now();
     tooltip.innerHTML = html;
     tooltip.classList.add("is-visible");
     moveTooltip(event);
@@ -43,10 +45,24 @@
     var y = event.clientY + pad;
     if (x + box.width > window.innerWidth - 8) x = event.clientX - box.width - pad;
     if (y + box.height > window.innerHeight - 8) y = event.clientY - box.height - pad;
+    // Keep the tooltip on screen on narrow phones
+    x = Math.max(8, Math.min(x, window.innerWidth - box.width - 8));
+    y = Math.max(8, y);
     tooltip.style.transform = "translate(" + Math.round(x) + "px," + Math.round(y) + "px)";
   }
 
-  function hideTooltip() {
+  // On touch screens a tap fires "pointerleave" right after the tap, which would hide the tooltip
+  // at once. After a touch, the tooltip stays until the next tap outside a mark or a scroll.
+  var lastPointer = "mouse";
+  document.addEventListener("pointerdown", function (event) {
+    lastPointer = event.pointerType;
+    // A tap on a mark shows its tooltip just before this event: any other tap hides it
+    if (lastPointer === "touch" && Date.now() - shownAt > 80) hideTooltip(true);
+  }, true);
+  window.addEventListener("scroll", function () { if (lastPointer === "touch") hideTooltip(true); }, { passive: true });
+
+  function hideTooltip(force) {
+    if (lastPointer === "touch" && force !== true) return;
     tooltip.classList.remove("is-visible");
   }
 
@@ -365,7 +381,7 @@
     g.append("line").attr("class", "baseline").attr("x1", 0).attr("x2", w).attr("y1", h).attr("y2", h);
 
     // Milestones: a thin dashed line at the exact date, drawn behind the bars
-    var narrowBar = width < 640;
+    var narrowBar = width < 900;
     function dateX(iso) {
       var d = new Date(iso + "T00:00:00Z");
       var yr = d.getUTCFullYear();
@@ -509,8 +525,9 @@
   function drawHeatmap(el, width, animate) {
     var hm = DATA.heatmap;
     var narrow = width < 560;
-    var m = { top: 4, right: 4, bottom: 30, left: narrow ? 96 : 190 };
+    var m = { top: 4, right: 4, bottom: 30, left: narrow ? 104 : 190 };
     var cellH = narrow ? 30 : 38;
+
     var height = hm.rows.length * cellH + m.top + m.bottom;
     var w = width - m.left - m.right;
     var h = height - m.top - m.bottom;
@@ -537,7 +554,7 @@
       .attr("text-anchor", "end")
       .attr("dominant-baseline", "middle")
       .attr("font-weight", 600)
-      .text(function (r) { return narrow && r.length > 13 ? r.split(/[- ]/)[0] : r; });
+      .text(function (r) { return narrow ? r.replace("Gastroenterology-Urology", "Gastro-urology") : r; });
 
     var cells = g.selectAll("rect.mark").data(hm.cells).join("rect")
       .attr("class", "mark")
@@ -571,10 +588,10 @@
     // Colour legend
     var legendEl = document.getElementById("legend-heatmap");
     if (legendEl && !legendEl.hasChildNodes()) {
-      var lw = 220, lh = 10;
+      var lw = narrow ? 150 : 220, lh = 10;
       var wrap = d3.select(legendEl).append("div").attr("class", "legend-scale");
       wrap.append("span").text("Devices per year");
-      var ls = wrap.append("svg").attr("width", lw + 20).attr("height", 30).attr("aria-hidden", "true");
+      var ls = wrap.append("svg").attr("width", lw + 34).attr("height", 30).attr("aria-hidden", "true");
       var grad = ls.append("defs").append("linearGradient").attr("id", "heat-grad");
       d3.range(0, 1.01, 0.1).forEach(function (t) {
         grad.append("stop").attr("offset", t * 100 + "%").attr("stop-color", color(t * t * max));
@@ -597,8 +614,8 @@
 
   function drawSpecialtyFunctions(el, width, animate) {
     var sf = DATA.specialtyFunctions;
-    var narrow = width < 640;
-    // Wide screens: specialties in rows. Narrow screens: AI outputs in rows, so the long labels fit.
+    var narrow = width < 900;
+    // Wide screens: specialties in rows. Narrower screens: AI outputs in rows, so the long labels fit.
     var rowKeys = narrow ? sf.columns : sf.rows.map(function (r) { return r.name; });
     var colKeys = narrow ? sf.rows.map(function (r) { return r.name; }) : sf.columns;
     var size = {};
@@ -721,7 +738,7 @@
     var keys = DATA.pathway.keys;
     var rows = DATA.pathway.rows;
     var narrow = width < 560;
-    var m = { top: 4, right: narrow ? 8 : 80, bottom: 30, left: narrow ? 8 : 190 };
+    var m = { top: 4, right: narrow ? 18 : 80, bottom: 30, left: narrow ? 8 : 190 };
     var rowH = narrow ? 58 : 44;
     var height = rows.length * rowH + m.top + m.bottom;
     var w = width - m.left - m.right;
@@ -1084,13 +1101,14 @@
   // ---------- Mandatory 2: small multiple line charts, device functions ----------
   function drawFunctions(el, width, animate) {
     var data = DATA.functions;
-    var cols = width >= 860 ? 3 : width >= 520 ? 2 : 1;
-    var gap = 28;
+    var phone = width < 520;
+    var cols = width >= 860 ? 3 : 2;
+    var gap = phone ? 14 : 28;
     var panelW = (width - gap * (cols - 1)) / cols;
-    var panelH = 190;
+    var panelH = phone ? 150 : 190;
     var rows = Math.ceil(data.panels.length / cols);
     var height = rows * panelH + (rows - 1) * gap;
-    var m = { top: 34, right: 40, bottom: 26, left: 34 };
+    var m = phone ? { top: 30, right: 30, bottom: 24, left: 28 } : { top: 34, right: 40, bottom: 26, left: 34 };
     var w = panelW - m.left - m.right;
     var h = panelH - m.top - m.bottom;
 
@@ -1107,11 +1125,12 @@
       var py = Math.floor(k / cols) * (panelH + gap);
       var g = svg.append("g").attr("transform", "translate(" + (px + m.left) + "," + (py + m.top) + ")");
 
-      g.append("text").attr("class", "panel-title").attr("x", -m.left).attr("y", -16).text(p.label);
+      g.append("text").attr("class", "panel-title").attr("x", -m.left).attr("y", -16)
+        .text(phone ? p.label.split(" or ")[0] : p.label);
       g.append("g").attr("class", "grid").call(d3.axisLeft(y).tickValues([0, 90, 180]).tickSize(-w).tickFormat(""));
       g.append("g").attr("class", "axis").call(d3.axisLeft(y).tickValues([0, 90, 180]).tickSize(0).tickPadding(6));
       g.append("g").attr("class", "axis").attr("transform", "translate(0," + h + ")")
-        .call(d3.axisBottom(x).tickValues([2016, 2020, 2025]).tickSize(0).tickPadding(8).tickFormat(d3.format("d")));
+        .call(d3.axisBottom(x).tickValues(phone ? [2016, 2025] : [2016, 2020, 2025]).tickSize(0).tickPadding(8).tickFormat(d3.format("d")));
 
       var fill = g.append("path").attr("class", "small-area").attr("d", area(p.values));
       var path = g.append("path").attr("class", "small-line").attr("d", line(p.values));
