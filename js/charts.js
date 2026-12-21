@@ -14,13 +14,13 @@
 
   // Colours (validated for colour-vision deficiencies; see css/style.css)
   var GROUP_COLORS = {
-    Radiology: "#257de0",
+    Radiology: "#1d6fd0",
     Cardiovascular: "#f2a600",
     Neurology: "#00b894",
     Other: "#c9d3db"
   };
-  var PATHWAY_COLORS = { "510(k)": "#257de0", "De Novo": "#f2a600", "PMA": "#00b894" };
-  var YEAR_COLORS = ["#9dc8f7", "#257de0", "#0e3d7e"];
+  var PATHWAY_COLORS = { "510(k)": "#1d6fd0", "De Novo": "#f2a600", "PMA": "#00b894" };
+  var YEAR_COLORS = ["#9dc8f7", "#1d6fd0", "#0e3d7e"];
   var BAR_PARTIAL = "#b6d5f8";
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -73,6 +73,20 @@
   }
 
   // ---------- Helpers ----------
+  // White or navy text, whichever has the higher contrast on a background (WCAG formula)
+  function readableOn(background) {
+    function luminance(c) {
+      var rgb = d3.rgb(c);
+      var v = [rgb.r, rgb.g, rgb.b].map(function (x) {
+        x /= 255;
+        return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+    }
+    var bg = luminance(background);
+    return 1.05 / (bg + 0.05) >= (bg + 0.05) / (luminance("#0e2236") + 0.05) ? "#ffffff" : "#0e2236";
+  }
+
   function escapeHtml(text) {
     return String(text).replace(/[&<>"]/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c];
@@ -110,6 +124,13 @@
     });
     html += "</tbody></table></div>";
     details.innerHTML = html;
+    // Name each button and table after its chart, for screen readers
+    var title = figure.querySelector("h3") ? figure.querySelector("h3").textContent.trim() : "";
+    details.querySelector("summary").setAttribute("aria-label", "Show the data: " + title);
+    var scroll = details.querySelector(".chart-table-scroll");
+    scroll.setAttribute("tabindex", "0"); // wide tables can be scrolled with the arrow keys
+    scroll.setAttribute("role", "region");
+    scroll.setAttribute("aria-label", "Data table: " + title);
     figure.querySelector("figcaption").insertAdjacentElement("afterend", details);
   }
 
@@ -688,7 +709,7 @@
       .attr("y", y.bandwidth() / 2)
       .attr("text-anchor", "middle")
       .attr("dominant-baseline", "central")
-      .attr("fill", function (c) { return c.share >= 45 ? "#ffffff" : "#33475b"; })
+      .attr("fill", function (c) { return readableOn(color(c.share)); })
       .attr("font-size", narrow ? 11 : 13)
       .attr("font-weight", 600)
       .text(function (c) { return c.count === 0 ? "" : Math.round(c.count / c.devices * 100) + "%"; });
@@ -907,6 +928,19 @@
   }));
   buildWaffleLegend();
 
+  addTable("fig-clock", ["Year", "Radiology", "Cardiovascular", "Neurology", "Other specialties", "All"], (function () {
+    var years = {};
+    DATA.devices.forEach(function (d) {
+      var yr = d[0].slice(0, 4);
+      if (!years[yr]) years[yr] = { Radiology: 0, Cardiovascular: 0, Neurology: 0, Other: 0, all: 0 };
+      years[yr][d[1]] += 1;
+      years[yr].all += 1;
+    });
+    return Object.keys(years).sort().map(function (yr) {
+      var c = years[yr];
+      return [yr + (yr === "2026" ? " (January to March)" : ""), fmt(c.Radiology), fmt(c.Cardiovascular), fmt(c.Neurology), fmt(c.Other), fmt(c.all)];
+    });
+  })());
   addTable("fig-bar", ["Year", "Devices authorized"], DATA.perYear.map(function (d) {
     return [d.year + (d.partial ? " (January to March)" : ""), fmt(d.count)];
   }));
@@ -938,7 +972,7 @@
   // Section 2: time and distribution
   // =====================================================================
   var LINE_COLORS = {
-    Radiology: "#257de0",
+    Radiology: "#1d6fd0",
     Cardiovascular: "#f2a600",
     Neurology: "#00b894",
     Other: "#8d9ba6"

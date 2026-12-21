@@ -32,7 +32,7 @@
 
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var COLORS = {
-    Radiology: new THREE.Color("#257de0"),
+    Radiology: new THREE.Color("#1d6fd0"),
     Cardiovascular: new THREE.Color("#f2a600"),
     Neurology: new THREE.Color("#00b894"),
     Other: new THREE.Color("#9fb0bd")
@@ -117,7 +117,7 @@
   // Thin orbit ring for structure.
   var ring = new THREE.Mesh(
     new THREE.RingGeometry(1.32, 1.325, 128),
-    new THREE.MeshBasicMaterial({ color: 0x257de0, transparent: true, opacity: 0.25, side: THREE.DoubleSide })
+    new THREE.MeshBasicMaterial({ color: 0x1d6fd0, transparent: true, opacity: 0.25, side: THREE.DoubleSide })
   );
   ring.rotation.x = Math.PI / 2 - 0.35;
   scene.add(ring);

@@ -16,7 +16,7 @@
 
   // Fixed order, validated for colour-vision deficiencies (scripts/validate_palette.js).
   var REGION_COLORS = {
-    "United States": "#257de0",
+    "United States": "#1d6fd0",
     "Europe": "#00b894",
     "Israel": "#f2a600",
     "Asia": "#9b6bd6",

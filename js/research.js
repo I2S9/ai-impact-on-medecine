@@ -15,7 +15,7 @@
   var EASE = KIT.EASE;
 
   // Same validated colours as the rest of the site.
-  var BLUE = "#257de0";
+  var BLUE = "#1d6fd0";
   var GREEN = "#00b894";
   var MUSTARD = "#f2a600";
   var GREY = "#c9d3db";

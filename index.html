@@ -15,20 +15,21 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=2026-12-17b">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-22a">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js" defer></script>
   <script src="data/chart-data.js?v=2026-12-17a" defer></script>
-  <script src="js/main.js?v=2026-11-26v" defer></script>
-  <script src="js/charts.js?v=2026-12-21a" defer></script>
-  <script src="js/research.js?v=2026-12-21a" defer></script>
-  <script src="js/origin.js?v=2026-12-08a" defer></script>
+  <script src="js/main.js?v=2026-12-22a" defer></script>
+  <script src="js/charts.js?v=2026-12-22a" defer></script>
+  <script src="js/research.js?v=2026-12-22a" defer></script>
+  <script src="js/origin.js?v=2026-12-22a" defer></script>
   <script src="js/vendor/topojson-client.min.js" defer></script>
   <script src="data/world-110m.js" defer></script>
-  <script src="js/incidents.js?v=2026-12-15a" defer></script>
-  <script src="js/map.js?v=2026-12-15c" defer></script>
-  <script src="js/hero3d.js?v=2026-11-26v" defer></script>
+  <script src="js/incidents.js?v=2026-12-22a" defer></script>
+  <script src="js/map.js?v=2026-12-22a" defer></script>
+  <script src="js/hero3d.js?v=2026-12-22a" defer></script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to the content</a>
   <header class="topbar">
     <nav class="nav" aria-label="Main navigation">
       <div class="container nav-inner">
@@ -80,6 +81,7 @@
     </nav>
   </header>
 
+  <main id="main" tabindex="-1">
   <section class="hero" id="top">
     <div class="container hero-inner">
       <div class="hero-content">
@@ -99,7 +101,6 @@
     </div>
   </section>
 
-  <main>
     <section id="inspiration" class="section section-why">
       <div class="container">
         <h2 class="reveal">Inspiration</h2>
@@ -437,7 +438,7 @@
             </div>
           </div>
           <div class="map-legend" id="legend-map"></div>
-          <div class="chart chart-map" id="chart-world-map" role="img" aria-label="World map on an Equal Earth projection. Authorized AI devices by country of the applicant: United States 713, Israel 121, France 91, China 79. AI clinical trials by country of their sites: China 1,454, United States 1,279, Italy 397, France 371, Turkey 334. Per million inhabitants, devices: Israel 12, Sweden 2.4, Netherlands 2.3, United States 2.1, and trials: Hong Kong 14, Switzerland 12, Singapore 12, Taiwan 10. Share of AI trials compared with share of authorizations: Turkey and Egypt over 50 times more present in trials, China 4.4 times, Israel 8.6 times more present in authorizations, Japan 14 times, United States 2.3 times."></div>
+          <div class="chart chart-map" id="chart-world-map" role="group" aria-label="World map on an Equal Earth projection. Authorized AI devices by country of the applicant: United States 713, Israel 121, France 91, China 79. AI clinical trials by country of their sites: China 1,454, United States 1,279, Italy 397, France 371, Turkey 334. Per million inhabitants, devices: Israel 12, Sweden 2.4, Netherlands 2.3, United States 2.1, and trials: Hong Kong 14, Switzerland 12, Singapore 12, Taiwan 10. Share of AI trials compared with share of authorizations: Turkey and Egypt over 50 times more present in trials, China 4.4 times, Israel 8.6 times more present in authorizations, Japan 14 times, United States 2.3 times."></div>
           <figcaption>Equal Earth projection (Šavrič, Patterson and Jenny, 2018): it is equal-area, so every country keeps its true relative size and the coloured surfaces can be compared fairly, unlike Mercator, which inflates Europe and North America. Its rounded outline still looks familiar. Antarctica is left out. Devices: country of the applicant's address (1,521 devices). Trials: a trial counts once in each country where it has a site (6,280 trials have a known location, and the 721 without one are left out). Places too small for the map, such as Singapore or Hong Kong, are shown as dots. Rates per million inhabitants use the 2025 population (World Bank, or the Ministry of the Interior for Taiwan) and are not computed below 1 million people, where a single device or trial gives an extreme rate (hatched). Trials vs authorizations: ratio of the country's share of AI trials with a known location to its share of authorized devices, with 0.5 added to each count so that a country without any device keeps a finite ratio, computed only for countries with at least 20 devices and trials in all. Time slider: devices authorized and trials started up to the chosen year (devices up to 30 March 2026), while “All” also counts the 317 trials without a start date and those planned after 2026. Rates use the 2025 population for every year. Sources: openFDA 510(k) and PMA APIs (8 December 2026), FDA AI-Enabled Medical Devices list (June 2026), ClinicalTrials.gov API v2 (30 November 2026), with borders from Natural Earth (1:110m) via world-atlas.</figcaption>
         </figure>
 
@@ -734,7 +735,7 @@
             </p>
           </div>
           <div class="chart-legend" id="legend-grouped"></div>
-          <div class="chart" id="chart-grouped" role="img" aria-label="Grouped bar chart of authorizations in 2023, 2024 and 2025 for the five largest specialties."></div>
+          <div class="chart" id="chart-grouped" role="img" aria-label="Grouped bar chart of authorizations in 2023, 2024 and 2025 for the five largest specialties: radiology 178, 183 and 254, cardiovascular 21, 15 and 27, neurology 11, 15 and 19, anesthesiology 5, 5 and 8, gastroenterology-urology 5, 5 and 9."></div>
           <figcaption>The five specialties with the most AI devices overall. Source: FDA AI-Enabled Medical Devices list (June 2026).</figcaption>
         </figure>
 
@@ -747,7 +748,7 @@
             </p>
           </div>
           <div class="chart-legend chart-legend-scale" id="legend-heatmap"></div>
-          <div class="chart" id="chart-heatmap" role="img" aria-label="Heatmap of authorizations by specialty and year, 2016 to 2026."></div>
+          <div class="chart" id="chart-heatmap" role="img" aria-label="Heatmap of authorizations by specialty and year, 2016 to 2026: radiology goes from 11 in 2016 to 254 in 2025, while every other specialty stays far lower."></div>
           <figcaption>Colour uses a square-root scale so that small counts stay visible. 2026 covers January to March only. Source: FDA AI-Enabled Medical Devices list (June 2026).</figcaption>
         </figure>
 
@@ -761,7 +762,7 @@
             </p>
           </div>
           <div class="chart-legend" id="legend-pathway"></div>
-          <div class="chart" id="chart-pathway" role="img" aria-label="100% stacked bar chart of regulatory pathways (510(k), De Novo, PMA) within each specialty."></div>
+          <div class="chart" id="chart-pathway" role="img" aria-label="100% stacked bar chart of regulatory pathways (510(k), De Novo, PMA) within each specialty. The 510(k) share is 98% in radiology, 95% in cardiovascular, 94% in neurology, 85% in anesthesiology, 92% in gastroenterology-urology, 100% in hematology and 69% in the other specialties."></div>
           <figcaption>510(k): similarity to an existing device. De Novo: new low-to-moderate risk device. PMA: premarket approval, the strictest route. Source: FDA AI-Enabled Medical Devices list (June 2026).</figcaption>
         </figure>
 
@@ -819,7 +820,7 @@
               median in 2016.
             </p>
           </div>
-          <div class="chart" id="chart-pathway-dates" role="img" aria-label="Jitter plot with box plots of decision dates for the 510(k), De Novo and PMA pathways from 1995 to 2026."></div>
+          <div class="chart" id="chart-pathway-dates" role="img" aria-label="Jitter plot with box plots of decision dates for the 510(k), De Novo and PMA pathways from 1995 to 2026, with medians in September 2023, October 2022 and November 2016."></div>
           <figcaption>Vertical position inside each row is random, to avoid overlaps. Source: FDA AI-Enabled Medical Devices list (June 2026).</figcaption>
         </figure>
 

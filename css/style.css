@@ -7,7 +7,7 @@
   --sky-100: #e6f5fb;
   --sky-200: #cfeaf6;
   --sky-300: #a9daf0;
-  --blue: #257de0;
+  --blue: #1d6fd0;
   --blue-dark: #1757ac;
   --navy: #0e2236;
   --text: #1f2d3a;
@@ -16,7 +16,7 @@
   --white: #ffffff;
 
   /* Chart series (validated for colour-vision deficiencies) */
-  --series-radiology: #257de0;
+  --series-radiology: #1d6fd0;
   --series-cardio: #f2a600;
   --series-neuro: #00b894;
   --series-other: #c9d3db;
@@ -61,6 +61,33 @@ h4 {
 
 a {
   color: var(--blue);
+}
+
+/* Keyboard users always see where they are */
+:focus-visible {
+  outline: 3px solid var(--blue-dark);
+  outline-offset: 3px;
+}
+
+main:focus {
+  outline: none;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 200;
+  padding: 0.7rem 1.1rem;
+  border-radius: 8px;
+  background: var(--navy);
+  color: var(--white);
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
 }
 
 .container {
@@ -911,6 +938,10 @@ a {
   font-size: 0.85rem;
 }
 
+.chart-feature .chart-table {
+  grid-column: 1 / -1;
+}
+
 .chart-table summary {
   cursor: pointer;
   font-weight: 600;
@@ -1338,6 +1369,13 @@ a {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 
   .reveal-ready .reveal,

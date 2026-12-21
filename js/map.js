@@ -537,6 +537,7 @@
     var open = document.createElement("button");
     open.type = "button";
     open.className = "map-open";
+    open.setAttribute("aria-label", "Explore the map full screen");
     open.innerHTML = "<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M10 2h4v4M6 14H2v-4M14 2 9.5 6.5M2 14l4.5-4.5\"/></svg>" +
       "<span>Explore the map</span>";
     open.addEventListener("click", function (e) { e.stopPropagation(); openExplorer(); });

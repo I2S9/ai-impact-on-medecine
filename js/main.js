@@ -5,6 +5,12 @@ document.documentElement.classList.add("js");
 document.addEventListener("DOMContentLoaded", function () {
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  // The logo is animated inside the SVG, which CSS cannot stop
+  if (reduceMotion) {
+    var logo = document.querySelector(".brand-logo");
+    if (logo && logo.pauseAnimations) logo.pauseAnimations();
+  }
+
   // ---------- Burger menu ----------
   var nav = document.querySelector(".nav");
   var toggle = document.querySelector(".nav-toggle");
@@ -24,7 +30,10 @@ document.addEventListener("DOMContentLoaded", function () {
       if (event.target.tagName === "A") setOpen(false);
     });
     document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape" && nav.classList.contains("is-open")) {
+        setOpen(false);
+        toggle.focus();
+      }
     });
   }
 

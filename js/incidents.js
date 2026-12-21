@@ -16,7 +16,7 @@
 
   // Same validated categorical order as the rest of the site, grey for "not yet determined".
   var CAUSE_COLORS = {
-    "Software": "#257de0",
+    "Software": "#1d6fd0",
     "Device or component design": "#00b894",
     "Manufacturing and process": "#f2a600",
     "Other": "#9b6bd6",
