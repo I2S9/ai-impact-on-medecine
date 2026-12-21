@@ -113,7 +113,7 @@
 
   function addTable(figureId, headers, rows) {
     var figure = document.getElementById(figureId);
-    if (!figure || figure.querySelector(".chart-table")) return;
+    if (!figure || figure.querySelector(".chart-table:not(.chart-method)")) return;
     var details = document.createElement("details");
     details.className = "chart-table";
     // Name each button and table after its chart, for screen readers

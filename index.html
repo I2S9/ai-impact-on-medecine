@@ -15,11 +15,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=2026-12-22a">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-22c">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js" defer></script>
   <script src="data/chart-data.js?v=2026-12-17a" defer></script>
   <script src="js/main.js?v=2026-12-22a" defer></script>
-  <script src="js/charts.js?v=2026-12-22b" defer></script>
+  <script src="js/charts.js?v=2026-12-22c" defer></script>
   <script src="js/research.js?v=2026-12-22a" defer></script>
   <script src="js/origin.js?v=2026-12-22a" defer></script>
   <script src="js/vendor/topojson-client.min.js" defer></script>
@@ -82,6 +82,7 @@
   </header>
 
   <main id="main" tabindex="-1">
+  <noscript><p class="noscript">The charts of this website need JavaScript. The text can be read without it.</p></noscript>
   <section class="hero" id="top">
     <div class="container hero-inner">
       <div class="hero-content">
@@ -152,15 +153,16 @@
           </li>
           <li class="stat stat-4 reveal">
             <span class="stat-value" data-count="2.4" data-decimals="1" data-suffix="%">2.4%</span>
-            <span class="stat-label">of supporting clinical studies are randomized</span>
+            <span class="stat-label">of the clinical studies behind AI devices are randomized</span>
           </li>
         </ul>
 
         <div class="definition reveal">
           <p>
             <strong>FDA</strong> (U.S. Food and Drug Administration): the agency that must authorize a
-            medical device before it can be sold in the United States. It publishes the only public
-            list of AI-enabled medical devices, the backbone of our project.
+            medical device before it can be sold in the United States. It publishes a public
+            list of AI-enabled medical devices, the backbone of our project. In late 2026 the FDA renamed it
+            “SI-enabled” (super intelligence), and we keep the term AI used in our data.
           </p>
         </div>
         <p class="note reveal">
@@ -272,9 +274,9 @@
           <h2 class="reveal">Why radiology dominates</h2>
           <p class="section-subtitle reveal">Specialties and outputs of the authorized devices</p>
           <p class="lead reveal">
-            Three AI devices out of four are in radiology. The charts below show what these devices actually do
-            and how it differs in the other specialties. Most of them work on medical images, which are already
-            digital and standardized, and therefore the easiest data for AI to learn from.
+            This growth is not spread evenly: three AI devices out of four are in radiology. Most of them work on
+            medical images, which are already digital and standardized. The charts below show what these devices
+            actually do, and how it differs in the other specialties.
           </p>
         </header>
 
@@ -331,9 +333,9 @@
           <h2 class="reveal">From papers to patients</h2>
           <p class="section-subtitle reveal">AI research, clinical trials and FDA authorizations compared over time</p>
           <p class="lead reveal">
-            An authorized device is the last step of a long chain: research is published, tools are tested in
-            clinical trials, and only then does the FDA decide. Following this chain over time shows how much of
-            the research reaches patients, and how solid the evidence behind it is.
+            In theory, research is published, tools are tested in clinical trials, and only then does the FDA decide.
+            In practice, the most common FDA pathway usually requires no new trial. Comparing the three over time
+            shows how much research reaches the market, and how solid the evidence behind it is.
           </p>
         </header>
 
@@ -401,10 +403,9 @@
           <h2 class="reveal">Where the devices come from</h2>
           <p class="section-subtitle reveal">The country of the companies that obtained an FDA authorization, and of the trials behind them</p>
           <p class="lead reveal">
-            Every device on the list was authorized by the same agency, the US Food and Drug Administration, but
-            not every device is American. Each FDA submission records the address of the company that filed it,
-            which tells us where the authorized AI comes from. The map compares it with the countries where AI is
-            tested in clinical trials.
+            All these devices were authorized by the same US agency, but not all of them are American. Each FDA
+            submission records the address of the company that filed it. The map compares these countries with those
+            where AI is tested in clinical trials.
           </p>
         </header>
 
@@ -415,15 +416,14 @@
             <p>
               Hospitals in China take part in 1,454 AI clinical trials, more than in the United States (1,279), yet
               Chinese companies hold only 79 FDA authorizations against 713 for American ones. Turkey (334 trials,
-              1 device) and Egypt (133 trials, none) test AI without bringing it to the US market, while Israel
-              obtains more authorizations (121) than it runs trials (58). Per million inhabitants the picture changes:
-              Israel leads by far with 12 authorizations, six times the US rate, and small research countries such
-              as Switzerland, Singapore and Denmark run the most trials, while China falls to about one trial per
-              million people. The “Trials vs authorizations” layer sums it up: it compares each country's share of
-              the world's AI trials with its share of FDA authorizations. Turkey, Egypt, Italy, Spain and China test far
-              more than they bring to market, Israel, Japan and the United States do the opposite, and most of Europe
-              stays close to balance. Switch the layers to compare, press play to watch the map fill in year by year since 2010,
-              hover or tap a country for its figures, and click or tap the map to explore it full screen.
+              1 device) and Egypt (133 trials, none) follow the same pattern, while Israel obtains more authorizations
+              (121) than it runs trials (58). Per million inhabitants, Israel leads by far with 12 authorizations, six
+              times the US rate. The FDA list only covers the US market, so tools sold only in their home country do
+              not appear.
+            </p>
+            <p>
+              Switch the layers to compare countries, press play to watch the years go by, and click or tap the map to
+              explore it full screen.
             </p>
             <div class="map-toggles">
               <div class="chart-filters" role="group" aria-label="Choose what the map shows">
@@ -439,7 +439,18 @@
           </div>
           <div class="map-legend" id="legend-map"></div>
           <div class="chart chart-map" id="chart-world-map" role="group" aria-label="World map on an Equal Earth projection. Authorized AI devices by country of the applicant: United States 713, Israel 121, France 91, China 79. AI clinical trials by country of their sites: China 1,454, United States 1,279, Italy 397, France 371, Turkey 334. Per million inhabitants, devices: Israel 12, Sweden 2.4, Netherlands 2.3, United States 2.1, and trials: Hong Kong 14, Switzerland 12, Singapore 12, Taiwan 10. Share of AI trials compared with share of authorizations: Turkey and Egypt over 50 times more present in trials, China 4.4 times, Israel 8.6 times more present in authorizations, Japan 14 times, United States 2.3 times."></div>
-          <figcaption>Equal Earth projection (Šavrič, Patterson and Jenny, 2018): it is equal-area, so every country keeps its true relative size and the coloured surfaces can be compared fairly, unlike Mercator, which inflates Europe and North America. Its rounded outline still looks familiar. Antarctica is left out. Devices: country of the applicant's address (1,521 devices). Trials: a trial counts once in each country where it has a site (6,280 trials have a known location, and the 721 without one are left out). Places too small for the map, such as Singapore or Hong Kong, are shown as dots. Rates per million inhabitants use the 2025 population (World Bank, or the Ministry of the Interior for Taiwan) and are not computed below 1 million people, where a single device or trial gives an extreme rate (hatched). Trials vs authorizations: ratio of the country's share of AI trials with a known location to its share of authorized devices, with 0.5 added to each count so that a country without any device keeps a finite ratio, computed only for countries with at least 20 devices and trials in all. Time slider: devices authorized and trials started up to the chosen year (devices up to 30 March 2026), while “All” also counts the 317 trials without a start date and those planned after 2026. Rates use the 2025 population for every year. Sources: openFDA 510(k) and PMA APIs (8 December 2026), FDA AI-Enabled Medical Devices list (June 2026), ClinicalTrials.gov API v2 (30 November 2026), with borders from Natural Earth (1:110m) via world-atlas.</figcaption>
+          <figcaption>Equal Earth projection, which keeps the true relative size of every country, so the coloured surfaces can be compared fairly. Sources: openFDA 510(k) and PMA APIs (8 December 2026), FDA AI-Enabled Medical Devices list (June 2026), ClinicalTrials.gov API v2 (30 November 2026), World Bank (2025 population), borders from Natural Earth (1:110m) via world-atlas.</figcaption>
+          <details class="chart-table chart-method">
+            <summary>How this map is made</summary>
+            <ul>
+              <li><strong>Projection.</strong> Equal Earth (Šavrič, Patterson and Jenny, 2018) is equal-area, unlike Mercator, which inflates Europe and North America. Antarctica is left out, and places too small for the map, such as Singapore or Hong Kong, are shown as dots.</li>
+              <li><strong>Devices.</strong> Country of the applicant's address (1,521 devices).</li>
+              <li><strong>Trials.</strong> A trial counts once in each country where it has a site (6,280 trials have a known location, and the 721 without one are left out).</li>
+              <li><strong>Per million people.</strong> Rates use the 2025 population for every year (World Bank, or the Ministry of the Interior for Taiwan). They are not computed below 1 million people, where a single device or trial gives an extreme rate (hatched).</li>
+              <li><strong>Trials vs authorizations.</strong> Ratio of the country's share of AI trials with a known location to its share of authorized devices. We add 0.5 to each count so that a country without any device keeps a finite ratio, and only compute it for countries with at least 20 devices and trials in all.</li>
+              <li><strong>Time slider.</strong> Devices authorized and trials started up to the chosen year (devices up to 30 March 2026). “All” also counts the 317 trials without a start date and those planned after 2026.</li>
+            </ul>
+          </details>
         </figure>
 
         <!-- Time + composition: region of the applicant by year -->
@@ -465,9 +476,9 @@
           <h2 class="reveal">When AI devices fail</h2>
           <p class="section-subtitle reveal">Recalls and adverse-event reports of the FDA-authorized AI devices</p>
           <p class="lead reveal">
-            When an authorized device turns out to be faulty, its company has to correct it or withdraw it, and the
-            FDA records a recall. Each recall lists the authorization numbers of the products it covers, which lets
-            us link it exactly to the AI devices on the list.
+            Authorization is not the end of the story. When a device turns out to be faulty, its company has to
+            correct it or withdraw it, and the FDA records a recall with the authorization numbers of the products it
+            covers, which lets us link it exactly to the AI devices on the list.
           </p>
         </header>
 
@@ -497,8 +508,7 @@
             <p>
               Devices that plan a treatment, control a machine or reconstruct images were recalled in 14% to 17% of
               cases, against 2% for devices that detect or alert and 1.6% for those that write documentation. The gap
-              holds for software causes alone, the darker part of each bar: 8% to 11% against 1% or less. The more an
-              AI changes what clinicians see or do, the more often it has to be corrected.
+              holds for software causes alone, the darker part of each bar: 8% to 11% against 1% or less. AI that changes what clinicians see or do is corrected more often than AI that only informs them.
             </p>
           </div>
           <div class="chart-legend" id="legend-recall-functions"></div>
@@ -512,8 +522,7 @@
             <h3>Half of the recalled devices are recalled within about 15 months</h3>
             <p>
               Each dot is one of the 112 recalled devices, placed by the time between its authorization and its
-              first recall. 41% were recalled within a year and 68% within two years. For many AI tools, problems
-              show up soon after they reach hospitals, once the tool meets real patients and real equipment.
+              first recall. 41% were recalled within a year and 68% within two years. When a problem is found, it is often in the first years on the market.
             </p>
           </div>
           <div class="chart-legend" id="legend-recall-timing"></div>
@@ -546,34 +555,30 @@
             <span class="q-num">Q1</span>
             <h3>Authorizations nearly tripled in five years</h3>
             <p>
-              The FDA authorized 114 AI devices in 2020 and 333 in 2025, and the pace is still rising. The rules
-              followed this growth rather than starting it: the first FDA action plan on AI came in 2021, the
-              guidance on updating AI models in December 2024. The market is also becoming global: in 2025, 58% of
-              the authorized devices came from companies outside the United States, mostly from Europe (94 devices)
-              and Asia (55).
+              The FDA authorized 114 AI devices in 2020 and 333 in 2025, and the rules followed this growth rather than
+              starting it. The market is also becoming global: in 2025, 58% of the authorized devices came from
+              companies outside the United States, mostly from Europe (94 devices) and Asia (55).
             </p>
           </li>
           <li class="finding reveal">
             <span class="q-num">Q2</span>
             <h3>Radiology dominates because AI works on images</h3>
             <p>
-              Three devices out of four are in radiology. Medical images are already digital and standardized, which
-              makes them easier to collect for training, and the most common AI outputs are tasks done on images:
-              outlining structures (629 of the 1,421 annotated devices) and measuring them (584). Radiology rarely
-              asks AI for a diagnosis (15% of its devices), while hematology (67%) and cardiovascular (47%) devices
-              do so far more often. Almost all radiology tools (98.5%) are cleared through the 510(k) pathway, by
-              similarity to an existing device, so each new tool eases the way for the next one. Eight large imaging
-              manufacturers, such as GE, Siemens, Philips and Canon, file about 30% of them.
+              Three devices out of four are in radiology, where images are already digital and standardized. AI mostly
+              works on these images, by outlining structures (629 of the 1,421 annotated devices) and measuring them (584).
+              Radiology rarely asks AI for a diagnosis (15% of its devices), unlike hematology (67%) and
+              cardiovascular (47%). Almost all radiology tools (98.5%) are cleared through the 510(k) pathway, by
+              similarity to an existing device, and eight large imaging manufacturers file about 30% of them.
             </p>
           </li>
           <li class="finding reveal">
             <span class="q-num">Q3</span>
             <h3>Research runs ahead, evidence lags behind</h3>
             <p>
-              Neurology publishes 313 AI papers for every authorized device. The trials meant to test these tools are
-              small, with a median of 120 participants in randomized trials, and one in three trials started between
-              2019 and 2022 now has an unknown status. China takes part in the most AI trials, but the United States
-              obtains most of the authorizations.
+              Neurology publishes 313 AI papers for every authorized device. AI clinical trials are small, with a
+              median of 120 participants in randomized trials, and one in three trials started between 2019 and 2022
+              now has an unknown status. China takes part in the most AI trials, but the United States obtains more
+              authorizations than any other country.
             </p>
           </li>
           <li class="finding reveal">
@@ -590,11 +595,11 @@
         <h3 class="subhead reveal">What this means for patients</h3>
         <div class="prose reveal">
           <p>
-            For a patient, AI today mostly means a tool that helps a radiologist read a scan, by outlining or
-            measuring what is on it. In the rest of the hospital it remains rare. Few of these tools were tested in
-            randomized trials before reaching the market, and once they are in use, recalls show that their software
-            can fail, while adverse-event reports rarely say whether the AI was to blame. The open question is less
-            whether AI will enter medicine than how its benefit for patients will be measured once it is there.
+            Judging by what is authorized, the AI a patient is most likely to meet is a tool that helps a radiologist
+            read a scan, by outlining or measuring what is on it. Few of these tools were tested in randomized trials,
+            recalls show that their software can fail, and adverse-event reports do not say whether the AI was to
+            blame. The open question is less whether AI will enter medicine than how its benefit for patients will be
+            measured once it is there.
           </p>
         </div>
       </div>
@@ -636,50 +641,43 @@
         <div class="table-wrap reveal">
           <table class="data-table">
             <thead>
-              <tr><th scope="col">Dataset</th><th scope="col">What it contributes</th><th scope="col">Questions</th><th scope="col">Status</th></tr>
+              <tr><th scope="col">Dataset</th><th scope="col">What it contributes</th><th scope="col">Questions</th></tr>
             </thead>
             <tbody>
               <tr>
                 <td data-label="Dataset"><a href="https://www.fda.gov/medical-devices/software-medical-device-samd/artificial-intelligence-enabled-medical-devices">FDA: AI-Enabled Medical Devices list</a></td>
                 <td data-label="What it contributes">1,524 devices with decision date, specialty, company, clearance pathway and what each device produces (snapshot of 29 June 2026, via the <a href="https://github.com/wang177777/fda-ai-clinical-function-annotations">Wang et al. 2026 release</a>)</td>
                 <td data-label="Questions"><span class="tag">Q1</span> <span class="tag">Q2</span></td>
-                <td data-label="Status"><span class="status status-used">Used</span></td>
               </tr>
               <tr>
                 <td data-label="Dataset"><a href="https://open.fda.gov/apis/device/510k">openFDA: 510(k) API</a></td>
                 <td data-label="What it contributes">Applicant country and city of each device, joined by submission number (510(k), De Novo and PMA, downloaded 8 December 2026)</td>
                 <td data-label="Questions"><span class="tag">Q1</span> <span class="tag">Q2</span></td>
-                <td data-label="Status"><span class="status status-used">Used</span></td>
               </tr>
               <tr>
                 <td data-label="Dataset"><a href="https://clinicaltrials.gov/data-api/api">ClinicalTrials.gov: API v2</a></td>
                 <td data-label="What it contributes">7,001 AI, machine-learning and deep-learning trials with start date, status, design and enrollment (downloaded 30 November 2026)</td>
                 <td data-label="Questions"><span class="tag">Q3</span></td>
-                <td data-label="Status"><span class="status status-used">Used</span></td>
               </tr>
               <tr>
                 <td data-label="Dataset"><a href="https://www.ncbi.nlm.nih.gov/books/NBK25501/">PubMed: E-utilities</a></td>
                 <td data-label="What it contributes">Publications per year under the MeSH term “Artificial Intelligence”, overall and for three specialties (downloaded 30 November 2026)</td>
                 <td data-label="Questions"><span class="tag">Q3</span></td>
-                <td data-label="Status"><span class="status status-used">Used</span></td>
               </tr>
               <tr>
                 <td data-label="Dataset"><a href="https://open.fda.gov/apis/device/recall">openFDA: device recalls</a></td>
                 <td data-label="What it contributes">377 recalled products linked to 112 AI devices by authorization number, with date, cause and status (downloaded 15 December 2026)</td>
                 <td data-label="Questions"><span class="tag">Q4</span></td>
-                <td data-label="Status"><span class="status status-used">Used</span></td>
               </tr>
               <tr>
                 <td data-label="Dataset"><a href="https://open.fda.gov/apis/device/event">openFDA: adverse events (MAUDE)</a></td>
                 <td data-label="What it contributes">Adverse-event reports matched to the AI devices by brand name and manufacturer, used as context only (downloaded 15 December 2026)</td>
                 <td data-label="Questions"><span class="tag">Q4</span></td>
-                <td data-label="Status"><span class="status status-used">Used</span></td>
               </tr>
               <tr>
                 <td data-label="Dataset"><a href="https://data.worldbank.org/indicator/SP.POP.TOTL">World Bank: population</a></td>
                 <td data-label="What it contributes">Population of each country in 2025, for the rates per million inhabitants of the world map</td>
                 <td data-label="Questions"><span class="tag">Q1</span> <span class="tag">Q3</span></td>
-                <td data-label="Status"><span class="status status-used">Used</span></td>
               </tr>
             </tbody>
           </table>
@@ -689,7 +687,7 @@
 
         <h3 class="subhead reveal">Known limits</h3>
         <div class="limits-grid">
-          <div class="limit reveal"><h4>US-only list</h4><p>Updated retroactively, so yearly counts differ between sources.</p></div>
+          <div class="limit reveal"><h4>US-only list</h4><p>The list is updated retroactively, so yearly counts differ between sources, and the FDA itself says that it is not comprehensive.</p></div>
           <div class="limit reveal"><h4>No EU equivalent</h4><p>EUDAMED, the European database, is still incomplete: Europe only appears through companies that file with the FDA.</p></div>
           <div class="limit reveal"><h4>Authorized ≠ used</h4><p>No data on real hospital use: we say “authorized”, not “adopted”.</p></div>
           <div class="limit reveal"><h4>Under-reported failures</h4><p>MAUDE does not say whether the AI was involved: we measure failures with recalls instead.</p></div>
@@ -850,7 +848,7 @@
             </p>
           </div>
           <div class="chart" id="chart-median-ci" role="img" aria-label="Dot and interval chart of the median number of participants in randomized AI trials by start year, 2018 to 2025, with 95% bootstrap confidence intervals that narrow as the number of trials grows."></div>
-          <figcaption>Intervals from 2,000 bootstrap resamples. Planned enrollment is used for trials that are still running, so recent years may change. Source: ClinicalTrials.gov API v2.</figcaption>
+          <figcaption>Intervals from 2,000 bootstrap resamples. Planned enrollment is used for trials that are still running, so recent years may change, and these medians are higher than the 120 people of closed trials. Source: ClinicalTrials.gov API v2.</figcaption>
         </figure>
 
         <!-- Time + composition: recall events per year by cause -->
