@@ -23,6 +23,15 @@
 
   if (!container || !data || !supportsWebGL()) return;
 
+  // Let the page finish loading and answer the visitor first
+  if (document.readyState !== "complete") {
+    await new Promise(function (resolve) { window.addEventListener("load", resolve, { once: true }); });
+  }
+  await new Promise(function (resolve) {
+    if (window.requestIdleCallback) window.requestIdleCallback(resolve, { timeout: 1000 });
+    else setTimeout(resolve, 100);
+  });
+
   var THREE;
   try {
     THREE = await import(THREE_URL);

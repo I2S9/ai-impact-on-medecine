@@ -116,21 +116,26 @@
     if (!figure || figure.querySelector(".chart-table")) return;
     var details = document.createElement("details");
     details.className = "chart-table";
-    var html = "<summary>Show the data</summary><div class=\"chart-table-scroll\"><table><thead><tr>";
-    headers.forEach(function (h) { html += "<th scope=\"col\">" + escapeHtml(h) + "</th>"; });
-    html += "</tr></thead><tbody>";
-    rows.forEach(function (r) {
-      html += "<tr>" + r.map(function (c) { return "<td>" + escapeHtml(c) + "</td>"; }).join("") + "</tr>";
-    });
-    html += "</tbody></table></div>";
-    details.innerHTML = html;
     // Name each button and table after its chart, for screen readers
     var title = figure.querySelector("h3") ? figure.querySelector("h3").textContent.trim() : "";
+    details.innerHTML = "<summary>Show the data</summary>";
     details.querySelector("summary").setAttribute("aria-label", "Show the data: " + title);
-    var scroll = details.querySelector(".chart-table-scroll");
-    scroll.setAttribute("tabindex", "0"); // wide tables can be scrolled with the arrow keys
-    scroll.setAttribute("role", "region");
-    scroll.setAttribute("aria-label", "Data table: " + title);
+    // The table itself is only built when the visitor opens it
+    details.addEventListener("toggle", function () {
+      var html = "<table><thead><tr>";
+      headers.forEach(function (h) { html += "<th scope=\"col\">" + escapeHtml(h) + "</th>"; });
+      html += "</tr></thead><tbody>";
+      rows.forEach(function (r) {
+        html += "<tr>" + r.map(function (c) { return "<td>" + escapeHtml(c) + "</td>"; }).join("") + "</tr>";
+      });
+      var scroll = document.createElement("div");
+      scroll.className = "chart-table-scroll";
+      scroll.setAttribute("tabindex", "0"); // wide tables can be scrolled with the arrow keys
+      scroll.setAttribute("role", "region");
+      scroll.setAttribute("aria-label", "Data table: " + title);
+      scroll.innerHTML = html + "</tbody></table>";
+      details.appendChild(scroll);
+    }, { once: true });
     figure.querySelector("figcaption").insertAdjacentElement("afterend", details);
   }
 
@@ -142,6 +147,35 @@
     }).join("");
     el.querySelectorAll("[data-color]").forEach(function (s) { s.style.background = s.dataset.color; });
   }
+
+  // Charts are only drawn when they enter the screen, so until then they have no
+  // height and the page is much shorter than it will be: menu links would stop
+  // several sections too early. While the browser is idle, each chart is drawn
+  // once without animation to measure and reserve its height. A click on a link
+  // to a section measures all the remaining charts at once.
+  var toMeasure = [];
+  var idle = window.requestIdleCallback || function (fn) { return setTimeout(fn, 60); };
+
+  function measureNext() {
+    if (toMeasure.length) toMeasure.shift()();
+    if (toMeasure.length) idle(measureNext);
+  }
+
+  function measureAll() {
+    while (toMeasure.length) toMeasure.shift()();
+  }
+
+  document.addEventListener("click", function (event) {
+    if (event.target.closest && event.target.closest("a[href^='#']")) measureAll();
+  }, true);
+  window.addEventListener("load", function () {
+    var target = window.location.hash.length > 1 && document.getElementById(window.location.hash.slice(1));
+    if (target) { // page opened on a link such as index.html#data
+      measureAll();
+      target.scrollIntoView();
+    }
+    idle(measureNext);
+  });
 
   // Registers a chart: draws it (with animation) when it first enters the
   // viewport, then redraws it without animation when its width changes.
@@ -156,7 +190,18 @@
       el.innerHTML = "";
       draw(el, lastWidth, animate && !reduceMotion);
       drawn = true;
+      el.style.minHeight = "";
     }
+
+    function measure() {
+      if (drawn || !el.clientWidth) return;
+      el.style.minHeight = "";
+      el.innerHTML = "";
+      draw(el, el.clientWidth, false);
+      el.style.minHeight = el.offsetHeight + "px";
+      el.innerHTML = "";
+    }
+    toMeasure.push(measure);
 
     // Draw the chart once its top reaches the lower part of the screen, or
     // straight away if it has already been scrolled past (fast scroll, anchor).
@@ -201,7 +246,8 @@
     window.addEventListener("resize", function () {
       clearTimeout(timer);
       timer = setTimeout(function () {
-        if (drawn && Math.abs(el.clientWidth - lastWidth) > 4) render(false);
+        if (!drawn) measure();
+        else if (Math.abs(el.clientWidth - lastWidth) > 4) render(false);
       }, 150);
     });
   }
