@@ -10,34 +10,73 @@
 </p>
 
 <p align="center">
-  <a href="https://i2s9.github.io/ai-impact-on-medicine/"><strong>Visit the website</strong></a>
+  <a href="https://i2s9.github.io/ai-impact-on-medecine/"><strong>Visit the website</strong></a>
 </p>
 
 ---
 
-Headlines regularly announce that AI will “revolutionize medicine”, yet few people know which AI tools are really authorized, in which specialties and on what evidence. This website follows the 1,524 AI-enabled medical devices on the list of the US Food and Drug Administration (FDA), and compares them with the research and the clinical trials around them. It is made for health students and professionals, and for anyone curious about health.
+## About the project
+
+Headlines regularly announce that AI will “revolutionize medicine”, yet few people know which AI tools are really authorized, in which specialties and on what evidence. Before an AI tool can be sold as a medical device in the United States, the Food and Drug Administration (FDA) has to authorize it, and each authorization leaves a public record: a date, a company, a medical specialty and a regulatory pathway.
+
+This website follows the 1,524 AI-enabled devices on the FDA list. It shows when they arrived, what they do and where they come from, then compares them with the research, the clinical trials and the recalls around them. It is made for health students and professionals who want to know which tools exist in their field, and for anyone curious about what “AI in medicine” means today.
+
+## Our questions
+
+> Despite the narrative that AI “will revolutionize medicine”, in which medical fields is AI actually authorized and used?
+
+1. How has the number of authorized AI medical devices evolved?
+2. Why does radiology dominate?
+3. How large is the gap between published research, clinical trials and authorized products?
+4. Which incidents or failures have been recorded?
 
 ## What we found
 
-- **Growth.** The FDA authorized 114 AI devices in 2020 and 333 in 2025.
-- **Radiology.** Three AI devices out of four are in radiology, where they mostly outline and measure structures on images.
-- **Evidence.** More than one in three AI trials started between 2019 and 2022 now has an unknown status.
-- **Geography.** China takes part in the most AI trials, but its companies hold only 79 authorizations, against 713 for American ones.
-- **Failures.** 112 AI devices have been recalled at least once, and software is the first known cause.
+| Figure | What it means |
+| :---: | --- |
+| **×2.9** | The FDA authorized 114 AI devices in 2020 and 333 in 2025. That year, 58% of them came from companies outside the United States. |
+| **76%** | Three AI devices out of four are in radiology. They mostly outline and measure structures on images, and only 15% classify or diagnose. |
+| **36%** | More than one in three AI trials started between 2019 and 2022 now has an unknown status. |
+| **1,454&nbsp;vs&nbsp;79** | China takes part in the most AI trials, but its companies hold only 79 FDA authorizations, against 713 for American ones. |
+| **112** | AI devices have been recalled at least once, half of them within about 15 months. Software is the first known cause. |
+
+## What is on the website
+
+The page is read from top to bottom, and each section answers one question.
+
+- **How fast AI is arriving** shows every device as a dot on a radial calendar, then the authorizations year by year.
+- **Why radiology dominates** looks at the specialties and at what the AI of each device produces.
+- **From papers to patients** compares publications, clinical trials and authorizations.
+- **Where the devices come from** is a world map with several layers, a time slider and a full-screen explorer.
+- **When AI devices fail** follows the recalls, and explains what adverse-event reports can and cannot say.
+
+The page ends with our findings, how we used AI, the data and its limits, a glossary, and ten more charts for those who want to go further. Every chart has a “Show the data” button that opens the figures behind it.
 
 ## Data
 
-- [FDA list of AI-enabled devices](https://www.fda.gov/medical-devices/software-medical-device-samd/artificial-intelligence-enabled-medical-devices), snapshot of 29 June 2026, through the annotated release of [Wang et al. (2026)](https://github.com/wang177777/fda-ai-clinical-function-annotations), v1.3.0
-- [openFDA](https://open.fda.gov/apis/device/510k) for the country of each company, the recalls and the adverse events
-- [ClinicalTrials.gov](https://clinicaltrials.gov/data-api/api) for 7,001 AI trials, and [PubMed](https://www.ncbi.nlm.nih.gov/books/NBK25501/) for the publications
-- [World Bank](https://data.worldbank.org/indicator/SP.POP.TOTL) for the population, read through [datasets/population](https://github.com/datasets/population), and the Ministry of the Interior for Taiwan
-- [Natural Earth](https://www.naturalearthdata.com) for the borders of the map, through [world-atlas](https://github.com/topojson/world-atlas)
+| Source | What we use it for |
+| --- | --- |
+| [FDA list of AI-enabled devices](https://www.fda.gov/medical-devices/software-medical-device-samd/artificial-intelligence-enabled-medical-devices) | The 1,524 devices, with date, specialty, company and pathway (June 2026) |
+| [Wang et al. (2026)](https://github.com/wang177777/fda-ai-clinical-function-annotations), v1.3.0 | The same list, with what the AI of each device produces |
+| openFDA | [Country](https://open.fda.gov/apis/device/510k) of each company, [recalls](https://open.fda.gov/apis/device/recall) and [adverse events](https://open.fda.gov/apis/device/event) |
+| [ClinicalTrials.gov](https://clinicaltrials.gov/data-api/api) | 7,001 AI clinical trials |
+| [PubMed](https://www.ncbi.nlm.nih.gov/books/NBK25501/) | Number of AI publications per year |
+| [World Bank](https://data.worldbank.org/indicator/SP.POP.TOTL) | Population of each country, through [datasets/population](https://github.com/datasets/population) (Ministry of the Interior for Taiwan) |
+| [Natural Earth](https://www.naturalearthdata.com) | Borders of the world map, through [world-atlas](https://github.com/topojson/world-atlas) |
 
-The FDA list covers the United States only and is not comprehensive, and an authorization does not say whether a device is used in hospitals. The other limits are explained on the website.
+The raw files are downloaded and analysed with Python. The recalls and the countries are linked to the devices by their FDA authorization number.
+
+### Limits
+
+- The FDA list covers the United States only, and the FDA itself says that it is not comprehensive.
+- An authorization does not say whether a device is really used in hospitals.
+- 2026 is a partial year, with decisions up to 30 March.
+- The country is the one of the company that filed the device, which can be a local subsidiary.
+- Adverse-event reports do not record whether the AI was involved, so we measure failures with recalls.
 
 ## Run it locally
 
-Open `index.html` in a browser. To rebuild the chart data and check the figures quoted on the website:
+Open `index.html` in a browser. An internet connection is needed to load the chart libraries. To rebuild the chart data and check that the figures quoted on the website match it:
 
 ```sh
 pip install -r requirements.txt
@@ -45,7 +84,14 @@ python scripts/prepare_data.py
 python scripts/check_figures.py
 ```
 
-The charts are made with [D3.js](https://d3js.org), the 3D sphere with [three.js](https://threejs.org) and the data preparation with Python and pandas. The code of the charts is in `js`, the Python scripts are in `scripts` and the raw data is in `data/raw`.
+The `fetch_` scripts in the same folder download new versions of the raw data.
+
+## How the repository is organized
+
+- `index.html` and `css` hold the page and its style
+- `js` holds the charts, made with [D3.js](https://d3js.org), and the 3D sphere, made with [three.js](https://threejs.org)
+- `scripts` holds the Python scripts that download, prepare and check the data
+- `data` holds the raw files and the data used by the charts
 
 ## License
 
