@@ -38,7 +38,7 @@ This website follows the 1,524 AI-enabled devices on the FDA list. It shows when
 | **76%** | Three AI devices out of four are in radiology. They mostly outline and measure structures on images, and only 15% classify or diagnose. |
 | **36%** | More than one in three AI trials started between 2019 and 2022 now has an unknown status. |
 | **1,454&nbsp;vs&nbsp;79** | China takes part in the most AI trials, but its companies hold only 79 FDA authorizations, against 713 for American ones. |
-| **112** | AI devices have been recalled at least once, half of them within about 15 months. Software is the first known cause. |
+| **112** | AI devices have been recalled at least once, half of them within about 15 months. That is no more than comparable devices, but software recalls are three times as frequent as for the average device of the same years. |
 
 ## What is on the website
 
@@ -48,9 +48,9 @@ The page is read from top to bottom, and each section answers one question.
 - **Why radiology dominates** looks at the specialties and at what the AI of each device produces.
 - **From papers to patients** compares publications, clinical trials and authorizations.
 - **Where the devices come from** is a world map with several layers, a time slider and a full-screen explorer.
-- **When AI devices fail** follows the recalls, and explains what adverse-event reports can and cannot say.
+- **When AI devices fail** follows the recalls, compares them with all the other FDA devices, and explains what adverse-event reports can and cannot say.
 
-The page ends with our findings, how we used AI, the data and its limits, a glossary, and ten more charts for those who want to go further. Every chart has a “Show the data” button that opens the figures behind it.
+After our findings, an explorer lets you search the 1,524 devices one by one, by name, company, specialty or what the AI produces, with a link to the FDA record of each. The page ends with how we used AI, the data and its limits, a glossary, and ten more charts for those who want to go further. Every chart has a “Show the data” button that opens the figures behind it.
 
 ## Data
 
@@ -59,6 +59,7 @@ The page ends with our findings, how we used AI, the data and its limits, a glos
 | [FDA list of AI-enabled devices](https://www.fda.gov/medical-devices/software-medical-device-samd/artificial-intelligence-enabled-medical-devices) | The 1,524 devices, with date, specialty, company and pathway (June 2026) |
 | [Wang et al. (2026)](https://github.com/wang177777/fda-ai-clinical-function-annotations), v1.3.0 | The same list, with what the AI of each device produces |
 | openFDA | [Country](https://open.fda.gov/apis/device/510k) of each company, [recalls](https://open.fda.gov/apis/device/recall) and [adverse events](https://open.fda.gov/apis/device/event) |
+| [openFDA bulk downloads](https://open.fda.gov/data/downloads) | All 510(k) and De Novo decisions and all device recalls, to compare the AI devices with the other devices |
 | [ClinicalTrials.gov](https://clinicaltrials.gov/data-api/api) | 7,001 AI clinical trials |
 | [PubMed](https://www.ncbi.nlm.nih.gov/books/NBK25501/) | Number of AI publications per year |
 | [World Bank](https://data.worldbank.org/indicator/SP.POP.TOTL) | Population of each country, through [datasets/population](https://github.com/datasets/population) (Ministry of the Interior for Taiwan) |

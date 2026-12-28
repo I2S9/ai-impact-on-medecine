@@ -34,34 +34,36 @@
 
   function oneDecimal(v) { return (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, ""); }
 
-  // ---------- 1. Horizontal stacked bars: share of devices recalled, by AI function ----------
-  function drawFunctions(el, width, animate) {
-    var rows = DATA.byFunction;
+  // ---------- Horizontal stacked bars: share recalled, with the software part first ----------
+  // Shared by the comparison with all devices and by the chart by AI function.
+  // opt: rows, label(r), short(r), xMax, ticks, left [narrow, wide], tooltip(r), value(r, narrow)
+  function drawShareBars(el, width, animate, opt) {
+    var rows = opt.rows;
     var narrow = width < 560;
     var rowH = narrow ? 34 : 36;
-    var m = { top: 4, right: narrow ? 50 : 132, bottom: 30, left: narrow ? 108 : 250 };
+    var m = { top: 4, right: narrow ? 50 : 132, bottom: 30, left: narrow ? opt.left[0] : opt.left[1] };
     var w = width - m.left - m.right;
     var h = rows.length * rowH;
     var height = h + m.top + m.bottom;
     var GAP = 2;
 
-    var y = d3.scaleBand().domain(rows.map(function (r) { return r.function; })).range([0, h]).padding(0.25);
-    var x = d3.scaleLinear().domain([0, 20]).range([0, w]);
+    var y = d3.scaleBand().domain(rows.map(opt.label)).range([0, h]).padding(0.25);
+    var x = d3.scaleLinear().domain([0, opt.xMax]).range([0, w]);
 
     var svg = d3.select(el).append("svg").attr("viewBox", [0, 0, width, height].join(" ")).attr("aria-hidden", "true");
     var g = svg.append("g").attr("transform", "translate(" + m.left + "," + m.top + ")");
 
     g.append("g").attr("class", "grid").attr("transform", "translate(0," + h + ")")
-      .call(d3.axisBottom(x).tickValues([0, 5, 10, 15, 20]).tickSize(-h).tickFormat(""));
+      .call(d3.axisBottom(x).tickValues(opt.ticks).tickSize(-h).tickFormat(""));
     g.append("g").attr("class", "axis").attr("transform", "translate(0," + h + ")")
-      .call(d3.axisBottom(x).tickValues([0, 5, 10, 15, 20]).tickSize(0).tickPadding(10)
+      .call(d3.axisBottom(x).tickValues(opt.ticks).tickSize(0).tickPadding(10)
         .tickFormat(function (v) { return v + "%"; }));
 
     g.append("g").selectAll("text").data(rows).join("text")
       .attr("class", "axis-label")
-      .attr("x", -10).attr("y", function (r) { return y(r.function) + y.bandwidth() / 2; })
+      .attr("x", -10).attr("y", function (r) { return y(opt.label(r)) + y.bandwidth() / 2; })
       .attr("dy", "0.35em").attr("text-anchor", "end")
-      .text(function (r) { return narrow ? SHORT[r.function] : r.function; });
+      .text(function (r) { return narrow ? opt.short(r) : opt.label(r); });
     g.append("line").attr("class", "baseline").attr("x1", 0).attr("x2", 0).attr("y1", 0).attr("y2", h);
 
     var segs = [];
@@ -74,30 +76,27 @@
       var x0 = x(d.from * progress) + (d.key === "other" ? GAP / 2 : 0);
       var x1 = x(d.to * progress) - (d.key === "software" && d.row.share > d.row.softwareShare ? GAP / 2 : 0);
       var wSeg = Math.max(d.to > d.from ? 1 : 0, x1 - x0);
+      var top = y(opt.label(d.row));
       // Only the end of the whole bar is rounded
       var rounded = d.key === "other" || d.row.share === d.row.softwareShare;
-      return rounded ? KIT.roundedBar(x0, y(d.row.function), wSeg, y.bandwidth(), 4, "right")
-        : "M" + x0 + "," + y(d.row.function) + "h" + wSeg + "v" + y.bandwidth() + "h" + (-wSeg) + "Z";
+      return rounded ? KIT.roundedBar(x0, top, wSeg, y.bandwidth(), 4, "right")
+        : "M" + x0 + "," + top + "h" + wSeg + "v" + y.bandwidth() + "h" + (-wSeg) + "Z";
     }
 
     var marks = g.selectAll("path.mark").data(segs).join("path")
       .attr("class", "mark")
       .attr("fill", function (d) { return d.key === "software" ? CAUSE_COLORS.Software : OTHER_CAUSES; })
       .on("pointerenter pointermove", function (event, d) {
-        var r = d.row;
-        KIT.showTooltip(event, tip(KIT.escapeHtml(r.function), [
-          "<b>" + fmt(r.recalled) + " of " + fmt(r.devices) + " devices recalled at least once (" + oneDecimal(r.share) + "%)</b>",
-          fmt(r.software) + " of them for a software cause (" + oneDecimal(r.softwareShare) + "%)"
-        ]));
+        KIT.showTooltip(event, tip(KIT.escapeHtml(opt.label(d.row)), opt.tooltip(d.row)));
       })
       .on("pointerleave", KIT.hideTooltip);
 
     var labels = g.selectAll("text.value-label").data(rows).join("text")
       .attr("class", "value-label")
       .attr("x", function (r) { return x(r.share) + 8; })
-      .attr("y", function (r) { return y(r.function) + y.bandwidth() / 2; })
+      .attr("y", function (r) { return y(opt.label(r)) + y.bandwidth() / 2; })
       .attr("dy", "0.35em")
-      .text(function (r) { return oneDecimal(r.share) + "%" + (narrow ? "" : " · " + r.recalled + " of " + fmt(r.devices)); });
+      .text(function (r) { return opt.value(r, narrow); });
 
     if (animate) {
       marks.attr("d", function (d) { return segPath(d, 0); })
@@ -111,7 +110,49 @@
     }
   }
 
-  // ---------- 2. Dot strip: months from authorization to the first recall ----------
+  // ---------- 1. AI devices next to the other FDA devices ----------
+  var BASELINE_SHORT = { ai: "AI devices", year: "Same years", panel: "Same years + specialty" };
+
+  function drawBaseline(el, width, animate) {
+    var B = DATA.baseline;
+    drawShareBars(el, width, animate, {
+      rows: B.rows, xMax: 10, ticks: [0, 2, 4, 6, 8, 10], left: [150, 330],
+      label: function (r) { return r.label; },
+      short: function (r) { return BASELINE_SHORT[r.key]; },
+      tooltip: function (r) {
+        return r.key === "ai" ? [
+          "<b>" + fmt(r.recalled) + " of " + fmt(r.devices) + " devices recalled at least once (" + oneDecimal(r.share) + "%)</b>",
+          oneDecimal(r.softwareShare) + "% for a software cause"
+        ] : [
+          "<b>" + oneDecimal(r.share) + "% expected</b> if the AI devices had the recall rate of the other devices",
+          oneDecimal(r.softwareShare) + "% expected for a software cause"
+        ];
+      },
+      value: function (r, narrow) {
+        return oneDecimal(r.share) + "%" + (narrow ? "" : r.key === "ai" ? " · " + r.recalled + " of " + fmt(r.devices) : " expected");
+      }
+    });
+  }
+
+  // ---------- 2. Share of devices recalled, by AI function ----------
+  function drawFunctions(el, width, animate) {
+    drawShareBars(el, width, animate, {
+      rows: DATA.byFunction, xMax: 20, ticks: [0, 5, 10, 15, 20], left: [108, 250],
+      label: function (r) { return r.function; },
+      short: function (r) { return SHORT[r.function]; },
+      tooltip: function (r) {
+        return [
+          "<b>" + fmt(r.recalled) + " of " + fmt(r.devices) + " devices recalled at least once (" + oneDecimal(r.share) + "%)</b>",
+          fmt(r.software) + " of them for a software cause (" + oneDecimal(r.softwareShare) + "%)"
+        ];
+      },
+      value: function (r, narrow) {
+        return oneDecimal(r.share) + "%" + (narrow ? "" : " · " + r.recalled + " of " + fmt(r.devices));
+      }
+    });
+  }
+
+  // ---------- 3. Dot strip: months from authorization to the first recall ----------
   function drawTiming(el, width, animate) {
     var points = DATA.timing;
     var narrow = width < 560;
@@ -185,7 +226,7 @@
     }
   }
 
-  // ---------- 3. Stacked bars: recall events per year, by cause ----------
+  // ---------- 4. Stacked bars: recall events per year, by cause ----------
   function drawYears(el, width, animate) {
     var rows = DATA.byYear;
     var keys = DATA.causes;
@@ -264,6 +305,18 @@
   ]);
   KIT.legend("legend-recall-years", DATA.causes.map(function (c) { return { label: c, color: CAUSE_COLORS[c] }; }));
 
+  KIT.legend("legend-recall-baseline", [
+    { label: "Recalled for a software cause", color: CAUSE_COLORS.Software },
+    { label: "Recalled for another cause", color: OTHER_CAUSES }
+  ]);
+  if (DATA.baseline) {
+    KIT.addTable("fig-recall-baseline", ["Devices", "Recalled at least once", "Software cause"],
+      DATA.baseline.rows.map(function (r) {
+        return [r.label + (r.key === "ai" ? " (" + fmt(r.devices) + ")" : " (expected)"),
+          oneDecimal(r.share) + "%", oneDecimal(r.softwareShare) + "%"];
+      }));
+    KIT.register("chart-recall-baseline", drawBaseline);
+  }
   KIT.addTable("fig-recall-functions", ["What the AI produces", "Devices", "Recalled at least once", "Share", "Software cause", "Share"],
     DATA.byFunction.map(function (r) {
       return [r.function, fmt(r.devices), fmt(r.recalled), oneDecimal(r.share) + "%", fmt(r.software), oneDecimal(r.softwareShare) + "%"];

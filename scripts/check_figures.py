@@ -194,6 +194,24 @@ def main():
     check("More charts", "recall events per 100 devices", f"between {min(rates):.1f} and {max(rates):.1f} recall events")
     check("More charts", "recall events before 2016", f"the {i['events'] - sum(x['total'] for x in i['byYear'])} events before 2016")
     mau = i["maude"]
+    check("Explorer", "devices without one of the nine outputs",
+          f"not specified for {s['total'] - i['annotatedDevices']} devices")
+    b = i["baseline"]
+    br = {r["key"]: r for r in b["rows"]}
+
+    def short(v):
+        return f"{v:.1f}".removesuffix(".0")
+
+    check("Q4", "baseline: AI devices compared", f"Of the {fmt(br['ai']['devices'])} AI devices cleared")
+    check("Q4", "baseline: AI recall share", f"{br['ai']['share']}% were recalled at least once")
+    check("Q4", "baseline: other devices compared", f"({fmt(b['otherDevices'])} other devices)")
+    check("Q4", "baseline: expected, same years", f"recalled in {br['year']['share']}% of cases")
+    check("Q4", "baseline: expected, same years and panels", f"{br['panel']['share']}% would be expected")
+    check("Q4", "baseline: AI software share", f"{short(br['ai']['softwareShare'])}% of AI devices had a software recall")
+    check("Q4", "baseline: software, same years", f"the {br['year']['softwareShare']}% of the other devices")
+    ratio_soft = br["ai"]["softwareShare"] / br["year"]["softwareShare"]
+    check("Q4", f"baseline: software ratio (x{ratio_soft:.2f})", "three times" if 2.75 <= ratio_soft < 3.5 else "!")
+    check("Q4", "baseline: software, same years and panels", f"including {br['panel']['softwareShare']}% for software")
     check("Q4", "MAUDE reports", f"holds {fmt(mau['reports'])} reports for {mau['products']} products")
     check("Q4", "MAUDE injuries and deaths", f"including {fmt(mau['injuries'])} injuries and {mau['deaths']} deaths")
     check("Q4", "MAUDE share of the top five products", f"{mau['top5Share']}% of these reports concern five products")
