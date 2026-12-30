@@ -15,17 +15,19 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=2026-12-22c">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-28a">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js" defer></script>
-  <script src="data/chart-data.js?v=2026-12-17a" defer></script>
+  <script src="data/chart-data.js?v=2026-12-28a" defer></script>
   <script src="js/main.js?v=2026-12-22a" defer></script>
   <script src="js/charts.js?v=2026-12-22c" defer></script>
   <script src="js/research.js?v=2026-12-22a" defer></script>
   <script src="js/origin.js?v=2026-12-22a" defer></script>
   <script src="js/vendor/topojson-client.min.js" defer></script>
   <script src="data/world-110m.js" defer></script>
-  <script src="js/incidents.js?v=2026-12-22a" defer></script>
+  <script src="js/incidents.js?v=2026-12-28a" defer></script>
   <script src="js/map.js?v=2026-12-22a" defer></script>
+  <script src="data/devices-data.js?v=2026-12-28a" defer></script>
+  <script src="js/explorer.js?v=2026-12-28a" defer></script>
   <script src="js/hero3d.js?v=2026-12-22b" defer></script>
 </head>
 <body>
@@ -74,6 +76,7 @@
           <li><a href="#origin">Map</a></li>
           <li><a href="#incidents">Failures</a></li>
           <li><a href="#findings">Findings</a></li>
+          <li><a href="#explorer">Explorer</a></li>
           <li><a href="#ai">AI</a></li>
           <li><a href="#data">Data</a></li>
         </ul>
@@ -161,8 +164,10 @@
           <p>
             <strong>FDA</strong> (U.S. Food and Drug Administration): the agency that must authorize a
             medical device before it can be sold in the United States. It publishes a public
-            list of AI-enabled medical devices, the backbone of our project. In late 2026 the FDA renamed it
-            “SI-enabled” (super intelligence), and we keep the term AI used in our data.
+            list of AI-enabled medical devices, the backbone of our project. In late 2026, following Executive
+            Order 14434, the FDA renamed it the
+            <a href="https://www.fda.gov/medical-devices/software-medical-device-samd/artificial-intelligence-enabled-medical-devices">“SI-Enabled” (super intelligence) Medical Devices List</a>,
+            and we keep the term AI used in our data.
           </p>
         </div>
         <p class="note reveal">
@@ -501,6 +506,23 @@
           </li>
         </ul>
 
+        <!-- Benchmark: AI devices next to the other FDA devices -->
+        <figure class="chart-block reveal" id="fig-recall-baseline">
+          <div class="chart-text">
+            <h3>AI devices are not recalled more often than other devices, except for software</h3>
+            <p>
+              Is 7% a lot? Of the 1,505 AI devices cleared through the 510(k) or De Novo pathways, 7.2% were
+              recalled at least once. Other devices cleared in the same years were recalled in 5.6% of cases, but
+              most AI devices are in radiology, where scanners and imaging systems are often recalled: next to the
+              other devices of the same specialties and years, 8.9% would be expected. Software is where AI stands
+              out: 4% of AI devices had a software recall, three times the 1.2% of the other devices of the same years.
+            </p>
+          </div>
+          <div class="chart-legend" id="legend-recall-baseline"></div>
+          <div class="chart" id="chart-recall-baseline" role="img" aria-label="Horizontal stacked bar chart of the share of devices recalled at least once: AI devices 7.2%, including 4% for software; expected from the other devices of the same years 5.6%, including 1.2% for software; expected from the other devices of the same years and specialties 8.9%, including 3.3% for software."></div>
+          <figcaption>The expected shares apply the recall rate of the other devices of each decision year, then of each year and FDA review panel, to the AI devices, so that the age of the devices and their specialty do not bias the comparison. Only 510(k) and De Novo devices decided since 1995 are compared (105,527 other devices), so the 19 PMA devices are left out. Recalls are linked by submission number and counted from the decision date, as for the AI devices. Sources: openFDA bulk 510(k) and device recall files (downloaded 28 December 2026), FDA AI-Enabled Medical Devices list (June 2026).</figcaption>
+        </figure>
+
         <!-- Comparison: recall rate by what the AI produces -->
         <figure class="chart-block reveal" id="fig-recall-functions">
           <div class="chart-text">
@@ -586,7 +608,8 @@
             <h3>One AI device in fourteen has been recalled</h3>
             <p>
               112 devices were recalled at least once, half of them within about 15 months of their authorization,
-              and software is the first known cause. Tools that plan treatments, control machines or reconstruct
+              and software is the first known cause. That is no more than for comparable devices, but software
+              recalls are three times as frequent as for the average device of the same years. Tools that plan treatments, control machines or reconstruct
               images are recalled up to ten times more often than those that only detect or document. Adverse-event
               reports tell us little more, as they do not record whether the AI was involved.
             </p>
@@ -600,6 +623,71 @@
             recalls show that their software can fail, and adverse-event reports do not say whether the AI was to
             blame. The open question is less whether AI will enter medicine than how its benefit for patients will be
             measured once it is there.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="explorer" class="section">
+      <div class="container">
+        <header class="section-header">
+          <h2 class="reveal">Find the AI devices of your field</h2>
+          <p class="lead reveal">
+            The charts describe the 1,524 devices as a whole. Here you can look them up one by one: search for a
+            device or a company, choose a specialty or what the AI produces, and open the FDA record of each device
+            to read its summary and the evidence it was authorized on.
+          </p>
+        </header>
+
+        <noscript><p class="noscript">The device explorer needs JavaScript.</p></noscript>
+        <div class="explorer" id="explorer-app" hidden>
+          <form class="explorer-controls" role="search" aria-label="Search the AI devices">
+            <label class="explorer-field explorer-field-search">
+              <span>Device, company or country</span>
+              <input type="search" id="explorer-search" placeholder="e.g. mammography, Aidoc, Korea" autocomplete="off">
+            </label>
+            <label class="explorer-field">
+              <span>Specialty</span>
+              <select id="explorer-specialty"><option value="">All specialties</option></select>
+            </label>
+            <label class="explorer-field">
+              <span>What the AI produces</span>
+              <select id="explorer-output"><option value="">All outputs</option></select>
+            </label>
+            <label class="explorer-field">
+              <span>Pathway</span>
+              <select id="explorer-pathway"><option value="">All pathways</option></select>
+            </label>
+            <label class="explorer-check">
+              <input type="checkbox" id="explorer-recalled">
+              <span>Recalled at least once</span>
+            </label>
+            <button type="button" class="filter" id="explorer-reset">Reset</button>
+          </form>
+
+          <p class="explorer-count" id="explorer-count" aria-live="polite"></p>
+          <div class="table-wrap explorer-table">
+            <table class="data-table">
+              <caption class="visually-hidden">AI-enabled devices matching the search</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Device</th>
+                  <th scope="col">Company</th>
+                  <th scope="col">Specialty</th>
+                  <th scope="col">Decision</th>
+                  <th scope="col">What the AI produces</th>
+                  <th scope="col">Recalls</th>
+                </tr>
+              </thead>
+              <tbody id="explorer-body"></tbody>
+            </table>
+          </div>
+          <button type="button" class="filter explorer-more" id="explorer-more" hidden></button>
+          <p class="note">
+            Each device name opens its record in the FDA database. “What the AI produces” comes from the annotations
+            of Wang et al. (2026) and is not specified for 114 devices, which are not annotated or only have outputs labelled “other”. Recalls are counted from the authorization date, as
+            in the “When AI devices fail” section. Sources: FDA AI-Enabled Medical Devices list (June 2026), openFDA
+            510(k), PMA and device recall APIs (December 2026).
           </p>
         </div>
       </div>

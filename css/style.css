@@ -2140,3 +2140,207 @@ html.map-modal-open body {
   padding: 6rem 1.5rem 0;
   text-align: center;
 }
+
+/* ---------- Device explorer ---------- */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.explorer-controls {
+  display: grid;
+  grid-template-columns: 2fr repeat(3, 1fr);
+  gap: 1rem 1.25rem;
+  align-items: end;
+  margin-bottom: 1.25rem;
+}
+
+.explorer-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.explorer-field input,
+.explorer-field select {
+  width: 100%;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+
+.explorer-field input:focus-visible,
+.explorer-field select:focus-visible,
+.explorer-check input:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+
+.explorer-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--navy);
+  cursor: pointer;
+}
+
+.explorer-check input {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--blue);
+}
+
+#explorer-reset {
+  justify-self: start;
+}
+
+.explorer-count {
+  margin: 0 0 0.75rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.explorer-table .data-table {
+  font-size: 0.88rem;
+}
+
+.explorer-table .data-table th,
+.explorer-table .data-table td {
+  padding: 0.75rem 0.9rem;
+}
+
+.explorer-table .data-table td:first-child a {
+  color: var(--blue-dark);
+}
+
+.explorer-id,
+.explorer-sub {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.explorer-table .tag {
+  margin: 0 0.2rem 0.3rem 0;
+}
+
+.explorer-table td[data-label="Decision"] {
+  white-space: nowrap;
+}
+
+.explorer-recall {
+  font-weight: 700;
+  color: #b42318;
+}
+
+.explorer-empty {
+  text-align: center;
+  color: var(--muted);
+}
+
+.explorer-more {
+  margin-top: 1rem;
+}
+
+.explorer-more[hidden] {
+  display: none;
+}
+
+@media (max-width: 980px) {
+  .explorer-controls {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .explorer-field-search {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .explorer-controls {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* On tablets and phones each device becomes a card, like the other data tables */
+@media (max-width: 820px) {
+  .explorer-table {
+    border: 0;
+    background: none;
+  }
+
+  .explorer-table thead {
+    display: none;
+  }
+
+  .explorer-table .data-table,
+  .explorer-table tbody,
+  .explorer-table tr,
+  .explorer-table td {
+    display: block;
+  }
+
+  .explorer-table tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-bottom: 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--white);
+    overflow: hidden;
+  }
+
+  .explorer-table .data-table td {
+    border-top: 0;
+    padding: 0.45rem 1rem;
+  }
+
+  .explorer-table td:first-child,
+  .explorer-table td[data-label="What the AI produces"],
+  .explorer-table .explorer-empty {
+    grid-column: 1 / -1;
+  }
+
+  .explorer-table td:first-child {
+    padding-top: 0.9rem;
+    font-size: 1rem;
+  }
+
+  /* Decision and recalls side by side, the outputs at the bottom of the card */
+  .explorer-table td[data-label="What the AI produces"] {
+    order: 1;
+    padding-bottom: 0.9rem;
+  }
+
+  .explorer-table .data-table td:first-child::before,
+  .explorer-table .data-table .explorer-empty::before {
+    content: none;
+  }
+
+  .explorer-table td:not(:first-child)::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+}
