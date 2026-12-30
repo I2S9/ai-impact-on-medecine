@@ -436,6 +436,10 @@ main:focus {
   margin: 0;
 }
 
+.definition a {
+  color: var(--blue-dark);
+}
+
 .definition strong {
   color: var(--blue-dark);
 }
@@ -1200,7 +1204,8 @@ main:focus {
 }
 
 /* ---------- Small screens ---------- */
-@media (max-width: 820px) {
+/* Below this width the menu links no longer fit on one line */
+@media (max-width: 1160px) {
   .js .nav-toggle {
     display: flex;
   }
@@ -1232,7 +1237,9 @@ main:focus {
   .nav-menu a {
     padding: 0.8rem 1rem;
   }
+}
 
+@media (max-width: 820px) {
   .nav-menu a::after {
     display: none;
   }

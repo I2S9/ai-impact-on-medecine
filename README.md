@@ -38,7 +38,7 @@ This website follows the 1,524 AI-enabled devices on the FDA list. It shows when
 | **76%** | Three AI devices out of four are in radiology. They mostly outline and measure structures on images, and only 15% classify or diagnose. |
 | **36%** | More than one in three AI trials started between 2019 and 2022 now has an unknown status. |
 | **1,454&nbsp;vs&nbsp;79** | China takes part in the most AI trials, but its companies hold only 79 FDA authorizations, against 713 for American ones. |
-| **112** | AI devices have been recalled at least once, half of them within about 15 months. That is no more than comparable devices, but software recalls are three times as frequent as for the average device of the same years. |
+| **112** | AI devices have been recalled at least once, half of them within about 15 months. That is no more than other devices of the same specialties and years. |
 
 ## What is on the website
 

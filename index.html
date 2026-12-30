@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=2026-12-28a">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-30a">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js" defer></script>
   <script src="data/chart-data.js?v=2026-12-28a" defer></script>
   <script src="js/main.js?v=2026-12-22a" defer></script>
@@ -509,13 +509,14 @@
         <!-- Benchmark: AI devices next to the other FDA devices -->
         <figure class="chart-block reveal" id="fig-recall-baseline">
           <div class="chart-text">
-            <h3>AI devices are not recalled more often than other devices, except for software</h3>
+            <h3>AI devices are not recalled more often than similar devices</h3>
             <p>
               Is 7% a lot? Of the 1,505 AI devices cleared through the 510(k) or De Novo pathways, 7.2% were
               recalled at least once. Other devices cleared in the same years were recalled in 5.6% of cases, but
               most AI devices are in radiology, where scanners and imaging systems are often recalled: next to the
-              other devices of the same specialties and years, 8.9% would be expected. Software is where AI stands
-              out: 4% of AI devices had a software recall, three times the 1.2% of the other devices of the same years.
+              other devices of the same specialties and years, 8.9% would be expected. Software follows the same
+              logic: 4% of AI devices had a software recall, three times the 1.2% of the other devices of the same
+              years, but close to the 3.3% expected in the same specialties.
             </p>
           </div>
           <div class="chart-legend" id="legend-recall-baseline"></div>
@@ -608,8 +609,7 @@
             <h3>One AI device in fourteen has been recalled</h3>
             <p>
               112 devices were recalled at least once, half of them within about 15 months of their authorization,
-              and software is the first known cause. That is no more than for comparable devices, but software
-              recalls are three times as frequent as for the average device of the same years. Tools that plan treatments, control machines or reconstruct
+              and software is the first known cause. That is no more than for other devices of the same specialties and years. Tools that plan treatments, control machines or reconstruct
               images are recalled up to ten times more often than those that only detect or document. Adverse-event
               reports tell us little more, as they do not record whether the AI was involved.
             </p>

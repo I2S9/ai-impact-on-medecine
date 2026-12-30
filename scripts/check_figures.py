@@ -212,6 +212,9 @@ def main():
     ratio_soft = br["ai"]["softwareShare"] / br["year"]["softwareShare"]
     check("Q4", f"baseline: software ratio (x{ratio_soft:.2f})", "three times" if 2.75 <= ratio_soft < 3.5 else "!")
     check("Q4", "baseline: software, same years and panels", f"including {br['panel']['softwareShare']}% for software")
+    check("Q4", "baseline: software, expected in the same specialties", f"close to the {br['panel']['softwareShare']}% expected")
+    check("Q4", "baseline: AI below similar devices",
+          "not recalled more often than similar devices" if br["ai"]["share"] <= br["panel"]["share"] else "!")
     check("Q4", "MAUDE reports", f"holds {fmt(mau['reports'])} reports for {mau['products']} products")
     check("Q4", "MAUDE injuries and deaths", f"including {fmt(mau['injuries'])} injuries and {mau['deaths']} deaths")
     check("Q4", "MAUDE share of the top five products", f"{mau['top5Share']}% of these reports concern five products")
